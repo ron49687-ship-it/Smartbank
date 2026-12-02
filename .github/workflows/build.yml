@@ -9,10 +9,11 @@ jobs:
       - uses: actions/checkout@v4
       - name: Arrange files
         run: |
-          mkdir -p app/src/main/java/com/smartbank/sim app/src/main/assets
+          mkdir -p app/src/main/java/com/smartbank/sim app/src/main/assets app/src/main/res/mipmap-xxxhdpi
           mv MainActivity.java app/src/main/java/com/smartbank/sim/
           mv AndroidManifest.xml app/src/main/
           mv index.html app/src/main/assets/
+          mv ic_launcher.png app/src/main/res/mipmap-xxxhdpi/
           mv app-build.gradle app/build.gradle
           mv root-build.gradle build.gradle
       - uses: actions/setup-java@v4
