@@ -1,31 +1,71 @@
-name: Build APK
+name: Build Android APK
+
 on:
   push:
+    branches: [ "main" ]
   workflow_dispatch:
+
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
-      - uses: actions/checkout@v4
-      - name: Arrange files
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Setup Android SDK & Gradle structure
         run: |
-          mkdir -p app/src/main/java/com/smartbank/sim app/src/main/assets app/src/main/res/mipmap-xxxhdpi
-          mv MainActivity.java app/src/main/java/com/smartbank/sim/
-          mv AndroidManifest.xml app/src/main/
-          mv index.html app/src/main/assets/
-          mv ic_launcher.png app/src/main/res/mipmap-xxxhdpi/
-          mv app-build.gradle app/build.gradle
-          mv root-build.gradle build.gradle
-      - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: 17
-      - uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: 8.7
-      - name: Build debug APK
-        run: gradle assembleDebug --no-daemon
-      - uses: actions/upload-artifact@v4
+          mkdir -p app/src/main/java app/src/main/res/mipmap-hdpi app/src/main/res/mipmap-mdpi app/src/main/res/mipmap-xhdpi app/src/main/res/mipmap-xxhdpi app/src/main/res/mipmap-xxxhdpi app/src/main/assets
+
+          if [ -f "app-build.gradle" ] && [ ! -f "app/build.gradle" ]; then
+            cp app-build.gradle app/build.gradle
+          fi
+
+          if [ -f "root-build.gradle" ] && [ ! -f "build.gradle" ]; then
+            cp root-build.gradle build.gradle
+          fi
+
+          if [ -f "AndroidManifest.xml" ] && [ ! -f "app/src/main/AndroidManifest.xml" ]; then
+            cp AndroidManifest.xml app/src/main/AndroidManifest.xml
+          fi
+
+          if [ -f "MainActivity.java" ]; then
+            PKG_DIR=$(grep -oE 'package [a-zA-Z0-9_.]+' MainActivity.java | awk '{print $2}' | tr '.' '/')
+            if [ -n "$PKG_DIR" ]; then
+              mkdir -p "app/src/main/java/$PKG_DIR"
+              cp MainActivity.java "app/src/main/java/$PKG_DIR/MainActivity.java"
+            else
+              cp MainActivity.java app/src/main/java/MainActivity.java
+            fi
+          fi
+
+          if [ -f "ic_launcher.png" ]; then
+            for d in mipmap-hdpi mipmap-mdpi mipmap-xhdpi mipmap-xxhdpi mipmap-xxxhdpi; do
+              cp ic_launcher.png "app/src/main/res/$d/ic_launcher.png"
+              cp ic_launcher.png "app/src/main/res/$d/ic_launcher_round.png"
+            done
+          fi
+
+          if [ -f "index.html" ]; then
+            cp index.html app/src/main/assets/index.html
+          fi
+
+          if [ ! -f "gradlew" ]; then
+            gradle wrapper --gradle-version 8.4 --distribution-type all
+          fi
+          chmod +x gradlew
+
+      - name: Build Debug APK
+        run: ./gradlew assembleDebug --stacktrace
+
+      - name: Upload APK Artifact
+        uses: actions/upload-artifact@v4
         with:
           name: SmartBank-APK
-          path: app/build/outputs/apk/debug/app-debug.apk
+          path: app/build/outputs/apk/debug/*.apk
