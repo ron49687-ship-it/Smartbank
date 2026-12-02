@@ -1,0 +1,2813 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>SmartBank & Microfinance Executive Simulator</title>
+        <meta name="theme-color" content="#020617">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="SmartBank">
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" href="icons/icon-192.png">
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+    <style>
+        html{-webkit-tap-highlight-color:transparent;background:#020617}
+        body{padding-top:max(env(safe-area-inset-top),0.5rem)!important;padding-bottom:max(env(safe-area-inset-bottom),0.5rem)!important;-webkit-text-size-adjust:100%;overscroll-behavior-y:contain}
+        button,[onclick]{touch-action:manipulation}
+    </style>
+    <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            background: radial-gradient(circle at top left, #0f172a, #020617 65%, #090d16);
+            color: #f8fafc;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        .glass-panel {
+            background: rgba(15, 23, 42, 0.78);
+            backdrop-filter: blur(14px);
+            border: 1px solid rgba(148, 163, 184, 0.16);
+            box-shadow: 0 12px 32px rgba(2, 6, 23, 0.55);
+        }
+        .glass-card {
+            background: linear-gradient(145deg, rgba(30, 41, 59, 0.72), rgba(15, 23, 42, 0.88));
+            border: 1px solid rgba(148, 163, 184, 0.18);
+            transition: transform 0.18s ease, border-color 0.18s ease;
+        }
+        .glass-card:hover {
+            border-color: rgba(56, 189, 248, 0.42);
+        }
+        .tab-btn.active {
+            background: linear-gradient(135deg, #06b6d4, #2563eb);
+            color: #ffffff;
+            border-color: rgba(125, 211, 252, 0.5);
+            box-shadow: 0 4px 16px rgba(6, 182, 212, 0.35);
+        }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.6); }
+        ::-webkit-scrollbar-thumb { background: rgba(71, 85, 105, 0.8); border-radius: 9999px; }
+    </style>
+</head>
+<body class="p-2 sm:p-4 md:p-6">
+    <!-- Top Executive Header -->
+    <header class="max-w-7xl mx-auto glass-panel rounded-2xl p-4 mb-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div class="flex items-center gap-3 flex-wrap">
+            <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-cyan-400 to-blue-600 flex items-center justify-center font-extrabold text-slate-950 text-lg shadow-lg">
+                SB
+            </div>
+            <div>
+                <div class="flex items-center gap-2 flex-wrap">
+                    <h1 id="bankNameDisplay" class="text-lg sm:text-xl font-extrabold text-white tracking-tight">স্মার্টব্যাংক ও মাইক্রোফাইন্যান্স পিএলসি</h1>
+                    <button type="button" onclick="openRenameModal()" class="px-2.5 py-1 rounded-lg text-xs bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-slate-700 cursor-pointer">
+                        ✎ <span data-i18n="rename">নাম পরিবর্তন</span>
+                    </button>
+                </div>
+                <p id="calendarSubtitle" class="text-xs text-slate-400 mt-0.5">দিন ১ • বছর ১ (দিন ১/৬০) • কর্মদিবস (রবিবার)</p>
+            </div>
+        </div>
+
+        <!-- Executive Controls -->
+        <div class="flex items-center gap-2 flex-wrap">
+            <button type="button" onclick="advanceOneHour()" class="px-3 py-2 rounded-xl text-xs font-semibold bg-indigo-500/20 hover:bg-indigo-500/30 text-indigo-200 border border-indigo-400/30 cursor-pointer">
+                ⏱ <span data-i18n="plusHour">+১ ঘণ্টা</span> (<span id="hourDisplay">১০:০০</span>)
+            </button>
+            <button type="button" onclick="advanceNextDay()" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 shadow-md cursor-pointer">
+                ⏭ <span data-i18n="nextDay">পরবর্তী দিন</span>
+            </button>
+            <button type="button" onclick="toggleLanguage()" class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700 cursor-pointer">
+                🌐 <span id="langLabel">English</span>
+            </button>
+            <button type="button" onclick="confirmResetModal()" class="px-3 py-2 rounded-xl text-xs font-semibold bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 border border-rose-500/30 cursor-pointer">
+                ↺ <span data-i18n="reset">রিসেট</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- KPI Telemetry Strip -->
+    <section class="max-w-7xl mx-auto grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 mb-4">
+        <div class="glass-panel rounded-2xl p-3">
+            <div class="text-[11px] text-slate-400" data-i18n="capitalLabel">ব্যাংক মূলধন</div>
+            <div id="kpiCapital" class="text-sm sm:text-base font-extrabold text-emerald-400 mt-0.5">৳৫০,০০,০০০</div>
+        </div>
+        <div class="glass-panel rounded-2xl p-3">
+            <div class="text-[11px] text-slate-400" data-i18n="apLabel">দৈনিক কাজের লিমিট (AP)</div>
+            <div id="kpiAp" class="text-sm sm:text-base font-extrabold text-cyan-300 mt-0.5">১৭ / ১৭</div>
+        </div>
+        <div class="glass-panel rounded-2xl p-3">
+            <div class="text-[11px] text-slate-400" data-i18n="repLabel">রেপুটেশন</div>
+            <div id="kpiRep" class="text-sm sm:text-base font-extrabold text-amber-300 mt-0.5">৮২%</div>
+        </div>
+        <div class="glass-panel rounded-2xl p-3">
+            <div class="text-[11px] text-slate-400" data-i18n="mistakeLabel">ইনসপেকশন ভুল</div>
+            <div id="kpiMistakes" class="text-sm sm:text-base font-extrabold text-rose-400 mt-0.5">০ / ১৫</div>
+        </div>
+        <div class="glass-panel rounded-2xl p-3">
+            <div class="text-[11px] text-slate-400" data-i18n="onlineStatusLabel">MFS ও অনলাইন অবস্থা</div>
+            <div id="kpiOnlineStatus" class="text-xs sm:text-sm font-bold text-emerald-300 mt-1">● সচল (Active)</div>
+        </div>
+        <div class="glass-panel rounded-2xl p-3">
+            <div class="text-[11px] text-slate-400" data-i18n="accountsLabel">সক্রিয় অ্যাকাউন্ট ও লোন</div>
+            <div id="kpiAccounts" class="text-sm sm:text-base font-extrabold text-indigo-300 mt-0.5">৩ / ১</div>
+        </div>
+    </section>
+
+    <!-- Alert Banner for Mandatory Scheduled Notices & Tech Errors -->
+    <div id="alertStrip" class="max-w-7xl mx-auto mb-4 hidden"></div>
+
+    <!-- Navigation Tabs -->
+    <nav class="max-w-7xl mx-auto flex items-center gap-2 overflow-x-auto pb-2 mb-4">
+        <button type="button" data-tab="counter" onclick="switchTab('counter')" class="tab-btn active px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-900/90 text-slate-300 border border-slate-800 whitespace-nowrap cursor-pointer">
+            🏦 <span data-i18n="tabCounter">কাউন্টার ও লোন</span>
+        </button>
+        <button type="button" data-tab="accounts" onclick="switchTab('accounts')" class="tab-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-900/90 text-slate-300 border border-slate-800 whitespace-nowrap cursor-pointer">
+            💳 <span data-i18n="tabAccounts">অ্যাকাউন্ট, কার্ড ও চেক</span>
+        </button>
+        <button type="button" data-tab="atm" onclick="switchTab('atm')" class="tab-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-900/90 text-slate-300 border border-slate-800 whitespace-nowrap cursor-pointer">
+            🏧 <span data-i18n="tabAtm">ATM বুথ (৫+)</span>
+        </button>
+        <button type="button" data-tab="mfs" onclick="switchTab('mfs')" class="tab-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-900/90 text-slate-300 border border-slate-800 whitespace-nowrap cursor-pointer">
+            📱 <span data-i18n="tabMfs">MFS অ্যাপ ও বিল</span>
+        </button>
+        <button type="button" data-tab="legal" onclick="switchTab('legal')" class="tab-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-900/90 text-slate-300 border border-slate-800 whitespace-nowrap cursor-pointer">
+            ⚖️ <span data-i18n="tabLegal">অনিয়ম, হ্যাক ও মামলা</span>
+        </button>
+        <button type="button" data-tab="portal" onclick="switchTab('portal')" class="tab-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-900/90 text-slate-300 border border-slate-800 whitespace-nowrap cursor-pointer">
+            🌐 <span data-i18n="tabPortal">পোর্টাল, স্টাফ ও রেমিট্যান্স</span>
+        </button>
+        <button type="button" data-tab="messages" onclick="switchTab('messages')" class="tab-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-900/90 text-slate-300 border border-slate-800 whitespace-nowrap cursor-pointer">
+            📞 <span data-i18n="tabMessages">কল/ইমেইল ও লেজার</span>
+        </button>
+    </nav>
+
+    <!-- Main Dynamic Workspace -->
+    <main id="workspaceContainer" class="max-w-7xl mx-auto space-y-4"></main>
+
+    <!-- Custom Modal Overlay (No browser alert/confirm) -->
+    <div id="modalOverlay" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm hidden items-center justify-center p-4 z-50">
+        <div class="glass-panel rounded-2xl max-w-xl w-full p-5 border border-slate-700 space-y-4 max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between">
+                <h3 id="modalTitle" class="text-base font-extrabold text-white">Modal Title</h3>
+                <button type="button" onclick="closeModal()" class="text-slate-400 hover:text-white text-lg cursor-pointer">✕</button>
+            </div>
+            <div id="modalBody" class="text-sm text-slate-200 space-y-3"></div>
+            <div id="modalFooter" class="flex items-center justify-end gap-2 pt-2 flex-wrap"></div>
+        </div>
+    </div>
+
+    <!-- Toast Notification Container -->
+    <div id="toastBox" class="fixed bottom-4 right-4 z-50 space-y-2 max-w-sm pointer-events-none"></div>
+
+    <script>
+        const STORAGE_KEY = 'smartbank_microfinance_sim_v5';
+        const DAYS_PER_YEAR = 60;
+        const DAYS_PER_MONTH = 15;
+        const MAX_DAILY_AP = 17;
+        const MAX_MISTAKES = 15;
+        let nameCounter = 1;
+        let currentTab = 'counter';
+
+        // Loan & Microfinance Criteria Matrix
+        const LOAN_CRITERIA = {
+            education: {
+                id: 'education',
+                bn: 'শিক্ষা লোন',
+                en: 'Education Loan',
+                minBalance: 15000,
+                minCreditScore: 620,
+                interestRate: 0.06,
+                termDays: 60,
+                docHintBn: 'ভর্তি সনদ, শিক্ষার্থী আইডি ও ন্যূনতম ৳১৫,০০০ ব্যালেন্স প্রয়োজন',
+                docHintEn: 'Admission letter, student ID & min BDT 15,000 balance required'
+            },
+            home: {
+                id: 'home',
+                bn: 'হোম লোন',
+                en: 'Home Loan',
+                minBalance: 80000,
+                minCreditScore: 700,
+                interestRate: 0.085,
+                termDays: 120,
+                docHintBn: 'জমির দলিল/ফ্ল্যাট কাগজ ও ৭০০+ ক্রেডিট স্কোর প্রয়োজন',
+                docHintEn: 'Property deed & 700+ credit score required'
+            },
+            employment: {
+                id: 'employment',
+                bn: 'কর্মসংস্থান লোন',
+                en: 'Employment / SME Loan',
+                minBalance: 35000,
+                minCreditScore: 650,
+                interestRate: 0.10,
+                termDays: 60,
+                docHintBn: 'ট্রেড লাইসেন্স/কর্মসংস্থান প্রমাণ ও নিয়মিত লেনদেন প্রয়োজন',
+                docHintEn: 'Trade/employment proof & steady account history required'
+            },
+            microfinance: {
+                id: 'microfinance',
+                bn: 'মাইক্রোফাইন্যান্স (ক্ষুদ্রঋণ)',
+                en: 'Microfinance Group Loan',
+                minBalance: 5000,
+                minCreditScore: 590,
+                interestRate: 0.075,
+                termDays: 45,
+                docHintBn: 'ক্ষুদ্র উদ্যোক্তা সনদ, সঞ্চয় পাসবই ও ২ জন স্থানীয় জামিনদার প্রয়োজন',
+                docHintEn: 'Micro-enterprise proof, savings passbook & 2 local guarantors required'
+            },
+            agri_women: {
+                id: 'agri_women',
+                bn: 'কৃষি ও নারী উদ্যোক্তা লোন',
+                en: 'Agri & Women Entrepreneur Loan',
+                minBalance: 12000,
+                minCreditScore: 615,
+                interestRate: 0.07,
+                termDays: 60,
+                docHintBn: 'কৃষি/উদ্যোক্তা নিবন্ধন ও সক্রিয় ব্যাংক অ্যাকাউন্ট প্রয়োজন',
+                docHintEn: 'Agri/entrepreneur registration & active account required'
+            },
+            foreign: {
+                id: 'foreign',
+                bn: 'বৈদেশিক লোন',
+                en: 'Foreign Trade Loan',
+                minBalance: 120000,
+                minCreditScore: 730,
+                interestRate: 0.095,
+                termDays: 90,
+                docHintBn: 'এলসি/আমদানি-রপ্তানি কাগজ ও উচ্চ ক্রেডিট স্কোর (৭৩০+) প্রয়োজন',
+                docHintEn: 'LC/import-export papers & high credit score (730+) required'
+            }
+        };
+
+        const BILINGUAL_NAMES = [
+            { bn: 'তানভীর হাসান', en: 'Tanvir Hasan' },
+            { bn: 'নুসরাত চৌধুরী', en: 'Nusrat Chowdhury' },
+            { bn: 'মেহেদী রহমান', en: 'Mehedi Rahman' },
+            { bn: 'সাবরিনা আক্তার', en: 'Sabrina Akter' },
+            { bn: 'রাকিবুল ইসলাম', en: 'Rakibul Islam' },
+            { bn: 'ফারহানা হক', en: 'Farhana Haque' },
+            { bn: 'আরিফুল খান', en: 'Ariful Khan' },
+            { bn: 'মাহমুদা সরকার', en: 'Mahmuda Sarker' },
+            { bn: 'শাওন আহমেদ', en: 'Shaon Ahmed' },
+            { bn: 'তাসনিম সিদ্দিকী', en: 'Tasnim Siddiqui' },
+            { bn: 'নাফিস ভুঁইয়া', en: 'Nafis Bhuiyan' },
+            { bn: 'সুমাইয়া আলম', en: 'Sumaiya Alam' },
+            { bn: 'জাহিদুল করিম', en: 'Zahidul Karim' },
+            { bn: 'রুবাইয়া রশিদ', en: 'Rubaiya Rashid' },
+            { bn: 'ইমরান হোসেন', en: 'Imran Hossain' },
+            { bn: 'অর্পিতা সেন', en: 'Arpita Sen' },
+            { bn: 'সজীব মন্ডল', en: 'Sajib Mondal' },
+            { bn: 'শারমিন সুলতানা', en: 'Sharmin Sultana' },
+            { bn: 'আশরাফুল তারেক', en: 'Ashraful Tarek' },
+            { bn: 'প্রিয়াঙ্কা দাশ', en: 'Priyanka Das' },
+            { bn: 'রায়হান কাদের', en: 'Rayhan Kader' },
+            { bn: 'নাদিয়া নূর', en: 'Nadia Noor' },
+            { bn: 'খালিদ মাহমুদ', en: 'Khalid Mahmud' },
+            { bn: 'তৃষা বসু', en: 'Trisha Basu' },
+            { bn: 'মুনতাসির শেখ', en: 'Muntasir Sheikh' },
+            { bn: 'ইশরাত জাহান', en: 'Ishrat Jahan' },
+            { bn: 'সাদমান পাটোয়ারী', en: 'Sadman Patwary' },
+            { bn: 'ফারজানা পারভীন', en: 'Farzana Parvin' },
+            { bn: 'মৌসুমী বিশ্বাস', en: 'Mousumi Biswas' },
+            { bn: 'রিজওয়ান তালুকদার', en: 'Rizwan Talukder' },
+            { bn: 'সাইফুল মোল্লা', en: 'Saiful Molla' },
+            { bn: 'তানিয়া মির্জা', en: 'Tania Mirza' },
+            { bn: 'মোস্তাফিজুর রহমান', en: 'Mostafizur Rahman' },
+            { bn: 'নাজমুন নাহার', en: 'Nazmun Nahar' },
+            { bn: 'শামীম ওসমান', en: 'Shamim Osman' },
+            { bn: 'রোকেয়া বেগম', en: 'Rokeya Begum' },
+            { bn: 'কামরুল হাসান', en: 'Kamrul Hasan' },
+            { bn: 'হাবিবুর রহমান', en: 'Habibur Rahman' },
+            { bn: 'নিলুফার ইয়াসমিন', en: 'Nilufar Yasmin' },
+            { bn: 'তৌহিদুল ইসলাম', en: 'Towhidul Islam' }
+        ];
+
+        const CHARACTER_PERSONAS = [
+            { bn: 'বিশ্ববিদ্যালয় শিক্ষার্থী', en: 'University Student' },
+            { bn: 'ক্ষুদ্র বুটিক উদ্যোক্তা', en: 'Boutique Micro-Entrepreneur' },
+            { bn: 'প্রবাসী রেমিট্যান্স প্রেরক', en: 'Expatriate Remitter' },
+            { bn: 'সরকারি কলেজ শিক্ষক', en: 'College Lecturer' },
+            { bn: 'আধুনিক কৃষি খামারি', en: 'Modern Agri-Farmer' },
+            { bn: 'সফটওয়্যার ফ্রিল্যান্সার', en: 'Software Freelancer' },
+            { bn: 'গার্মেন্টস সাপ্লায়ার', en: 'Apparel Supplier' },
+            { bn: 'ফার্মেসি ব্যবসায়ী', en: 'Pharmacy Owner' },
+            { bn: 'নারী হস্তশিল্প উদ্যোক্তা', en: 'Women Handicraft Founder' },
+            { bn: 'আমদানি-রপ্তানি ব্যবসায়ী', en: 'Import-Export Trader' }
+        ];
+
+        const WEEKDAYS_BN = ['রবিবার', 'সোমবার', 'মঙ্গলবার', 'বুধবার', 'বৃহস্পতিবার', 'শুক্রবার (সাপ্তাহিক ছুটি)', 'শনিবার (সাপ্তাহিক ছুটি)'];
+        const WEEKDAYS_EN = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday (Branch Holiday)', 'Saturday (Branch Holiday)'];
+
+        const I18N = {
+            bn: {
+                rename: 'নাম পরিবর্তন',
+                plusHour: '+১ ঘণ্টা',
+                nextDay: 'পরবর্তী দিন',
+                reset: 'রিসেট',
+                capitalLabel: 'ব্যাংক মূলধন',
+                apLabel: 'দৈনিক কাজের লিমিট (AP)',
+                repLabel: 'রেপুটেশন',
+                mistakeLabel: 'ইনসপেকশন ভুল',
+                onlineStatusLabel: 'MFS ও অনলাইন অবস্থা',
+                accountsLabel: 'সক্রিয় অ্যাকাউন্ট ও লোন',
+                tabCounter: 'কাউন্টার ও লোন',
+                tabAccounts: 'অ্যাকাউন্ট, কার্ড ও চেক',
+                tabAtm: 'ATM বুথ (৫+)',
+                tabMfs: 'MFS অ্যাপ ও বিল',
+                tabLegal: 'অনিয়ম, হ্যাক ও মামলা',
+                tabPortal: 'পোর্টাল, স্টাফ ও রেমিট্যান্স',
+                tabMessages: 'কল/ইমেইল ও লেজার'
+            },
+            en: {
+                rename: 'Rename Bank',
+                plusHour: '+1 Hour',
+                nextDay: 'Next Day',
+                reset: 'Reset',
+                capitalLabel: 'Bank Capital',
+                apLabel: 'Daily Action Limit (AP)',
+                repLabel: 'Reputation',
+                mistakeLabel: 'Inspection Mistakes',
+                onlineStatusLabel: 'MFS & Online Status',
+                accountsLabel: 'Active Accounts & Loans',
+                tabCounter: 'Counter & Loans',
+                tabAccounts: 'Accounts, Cards & Cheques',
+                tabAtm: 'ATM Booths (5+)',
+                tabMfs: 'MFS App & Bills',
+                tabLegal: 'Irregularities, Hack & Cases',
+                tabPortal: 'Portal, Staff & FX',
+                tabMessages: 'Call/Email & Ledger'
+            }
+        };
+
+        let state = loadGameState();
+
+        function isBn() {
+            return !state || state.lang !== 'en';
+        }
+
+        function t(bnText, enText) {
+            return isBn() ? bnText : enText;
+        }
+
+        function getName(obj) {
+            if (!obj) return '';
+            if (isBn()) return obj.customerNameBn || obj.customerName || '';
+            return obj.customerNameEn || obj.customerName || '';
+        }
+
+        function escapeHtml(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        function formatMoney(num) {
+            const n = Math.round(Number(num) || 0);
+            return (isBn() ? '৳' : 'BDT ') + n.toLocaleString('en-IN');
+        }
+
+        function generateCustomerPair(st) {
+            const idx = (nameCounter * 7 + (st ? st.day : 1) * 3) % BILINGUAL_NAMES.length;
+            const suffix = nameCounter > BILINGUAL_NAMES.length ? ` #${Math.ceil(nameCounter / BILINGUAL_NAMES.length)}` : '';
+            nameCounter += 1;
+            const entry = BILINGUAL_NAMES[idx];
+            return {
+                bn: entry.bn + suffix,
+                en: entry.en + suffix
+            };
+        }
+
+        function getRandomPersona() {
+            return CHARACTER_PERSONAS[(nameCounter + Math.floor(Math.random() * CHARACTER_PERSONAS.length)) % CHARACTER_PERSONAS.length];
+        }
+
+        function createDefaultAtms() {
+            const locations = [
+                { bn: 'মতিঝিল প্রধান বুথ', en: 'Motijheel Main Booth', swMod: 0, cashMod: 1 },
+                { bn: 'ধানমন্ডি ২নং বুথ', en: 'Dhanmondi 2 Booth', swMod: 1, cashMod: 2 },
+                { bn: 'উত্তরা সেক্টর-৭ বুথ', en: 'Uttara Sector-7 Booth', swMod: 2, cashMod: 0 },
+                { bn: 'গুলশান অ্যাভিনিউ বুথ', en: 'Gulshan Avenue Booth', swMod: 3, cashMod: 1 },
+                { bn: 'যশোর সদর প্লাজা বুথ', en: 'Jashore Sadar Plaza Booth', swMod: 4, cashMod: 2 }
+            ];
+            return locations.map((loc, idx) => ({
+                id: 'ATM-' + (idx + 1),
+                nameBn: loc.bn,
+                nameEn: loc.en,
+                cash: 320000 - idx * 25000,
+                maxCash: 600000,
+                swVersion: 1.0,
+                maintHoursLeft: 0,
+                cashRequested: idx === 1,
+                swScheduleMod: loc.swMod,
+                cashScheduleMod: loc.cashMod,
+                guardSalary: 14000
+            }));
+        }
+
+        function createDefaultStaff() {
+            return [
+                { id: 'STF-101', nameBn: 'মাহমুদুল হাসান', nameEn: 'Mahmudul Hasan', roleBn: 'সিনিয়র লোন অফিসার', roleEn: 'Senior Loan Officer', salary: 38000, honest: true, accused: false, removed: false },
+                { id: 'STF-102', nameBn: 'ফারজানা আক্তার', nameEn: 'Farzana Akter', roleBn: 'ক্যাশ ও ক্লিয়ারিং অফিসার', roleEn: 'Cash & Clearing Officer', salary: 32000, honest: true, accused: false, removed: false },
+                { id: 'STF-103', nameBn: 'কামরুল ইসলাম', nameEn: 'Kamrul Islam', roleBn: 'ক্রেডিট ও কার্ড অফিসার', roleEn: 'Credit & Card Officer', salary: 34000, honest: false, accused: true, removed: false }
+            ];
+        }
+
+        function addLedgerEntry(st, titleEn, amount, dir, noteBn, noteEn) {
+            if (!Array.isArray(st.ledger)) st.ledger = [];
+            if (dir === 'in') st.capital += Number(amount) || 0;
+            if (dir === 'out') st.capital -= Number(amount) || 0;
+            st.ledger.unshift({
+                day: st.day,
+                title: titleEn,
+                amount: Number(amount) || 0,
+                dir,
+                noteBn: noteBn || titleEn,
+                noteEn: noteEn || titleEn
+            });
+            if (st.ledger.length > 80) st.ledger.length = 80;
+        }
+
+        function createInitialState() {
+            const initial = {
+                bankNameBn: 'স্মার্টব্যাংক ও মাইক্রোফাইন্যান্স পিএলসি',
+                bankNameEn: 'SmartBank & Microfinance PLC',
+                day: 1,
+                hour: 10,
+                capital: 5000000,
+                ap: MAX_DAILY_AP,
+                maxAp: MAX_DAILY_AP,
+                reputation: 82,
+                mistakes: 0,
+                maxMistakes: MAX_MISTAKES,
+                lang: 'bn',
+                portalVersion: 1.0,
+                portalMaintenanceHours: 0,
+                mfsMaintenanceHours: 0,
+                portalTechError: null,
+                mfsTechError: null,
+                statementSentThisMonth: false,
+                maintenanceNoticeSentThisMonth: false,
+                accounts: [],
+                counterRequests: [],
+                loans: [],
+                creditCards: [],
+                chequebooks: [],
+                atmCards: [],
+                atms: createDefaultAtms(),
+                mfsRequests: [],
+                utilityBills: [],
+                irregularities: [],
+                accountSecurityCases: [],
+                courtCases: [],
+                staff: createDefaultStaff(),
+                messages: [],
+                remittances: [],
+                ledger: []
+            };
+            seedInitialData(initial);
+            return initial;
+        }
+
+        function seedInitialData(st) {
+            st.accounts = [
+                { id: 'AC-1001', customerNameBn: 'তানভীর হাসান', customerNameEn: 'Tanvir Hasan', nid: 'NID-8841209', balance: 145000, creditScore: 745, status: 'active', hasChequebook: true, hasAtmCard: true },
+                { id: 'AC-1002', customerNameBn: 'নুসরাত চৌধুরী', customerNameEn: 'Nusrat Chowdhury', nid: 'NID-7739104', balance: 68000, creditScore: 690, status: 'active', hasChequebook: false, hasAtmCard: true },
+                { id: 'AC-1003', customerNameBn: 'মেহেদী রহমান', customerNameEn: 'Mehedi Rahman', nid: 'NID-6612098', balance: 24000, creditScore: 640, status: 'active', hasChequebook: false, hasAtmCard: false }
+            ];
+
+            st.counterRequests = [
+                {
+                    id: 'REQ-101',
+                    type: 'withdraw_cheque',
+                    claimedAccountId: 'AC-1002',
+                    customerNameBn: 'নুসরাত চৌধুরী',
+                    customerNameEn: 'Nusrat Chowdhury',
+                    nidSubmitted: 'NID-7739104',
+                    chequeLeafNo: 'CHQ-99812',
+                    signatureMatch: true,
+                    personaBn: 'ক্ষুদ্র বুটিক উদ্যোক্তা',
+                    personaEn: 'Boutique Micro-Entrepreneur',
+                    amount: 25000,
+                    creditScore: 690,
+                    kyc: true,
+                    face: true,
+                    docValid: true,
+                    processDays: 0,
+                    createdDay: 1,
+                    status: 'pending'
+                },
+                {
+                    id: 'REQ-102',
+                    type: 'loan',
+                    loanType: 'education',
+                    claimedAccountId: 'AC-1003',
+                    customerNameBn: 'মেহেদী রহমান',
+                    customerNameEn: 'Mehedi Rahman',
+                    nidSubmitted: 'NID-6612098',
+                    personaBn: 'বিশ্ববিদ্যালয় শিক্ষার্থী',
+                    personaEn: 'University Student',
+                    amount: 60000,
+                    creditScore: 640,
+                    kyc: true,
+                    face: true,
+                    docValid: true,
+                    processDays: 3,
+                    createdDay: 1,
+                    status: 'pending'
+                },
+                {
+                    id: 'REQ-103',
+                    type: 'deposit',
+                    claimedAccountId: 'AC-1001',
+                    customerNameBn: 'তানভীর হাসান',
+                    customerNameEn: 'Tanvir Hasan',
+                    nidSubmitted: 'NID-8841209',
+                    personaBn: 'আমদানি-রপ্তানি ব্যবসায়ী',
+                    personaEn: 'Import-Export Trader',
+                    amount: 50000,
+                    creditScore: 745,
+                    kyc: true,
+                    face: true,
+                    docValid: true,
+                    processDays: 0,
+                    createdDay: 1,
+                    status: 'pending'
+                },
+                {
+                    id: 'REQ-104',
+                    type: 'withdraw_cheque',
+                    claimedAccountId: 'AC-9999',
+                    customerNameBn: 'রাকিবুল ইসলাম',
+                    customerNameEn: 'Rakibul Islam',
+                    nidSubmitted: 'NID-5501928',
+                    chequeLeafNo: 'CHQ-44102',
+                    signatureMatch: false,
+                    personaBn: 'সফটওয়্যার ফ্রিল্যান্সার',
+                    personaEn: 'Software Freelancer',
+                    amount: 40000,
+                    creditScore: 610,
+                    kyc: true,
+                    face: false,
+                    docValid: false,
+                    processDays: 0,
+                    createdDay: 1,
+                    status: 'pending'
+                }
+            ];
+
+            st.loans = [
+                {
+                    id: 'LN-501',
+                    accountId: 'AC-1002',
+                    customerNameBn: 'নুসরাত চৌধুরী',
+                    customerNameEn: 'Nusrat Chowdhury',
+                    loanType: 'employment',
+                    principal: 80000,
+                    emiAmount: 14500,
+                    remainingEmis: 5,
+                    missedEmis: 3,
+                    smsSentAt3: false,
+                    courtNoticedAt6: false,
+                    policeFiled: false,
+                    status: 'active'
+                }
+            ];
+
+            st.chequebooks = [
+                {
+                    id: 'CHQ-201',
+                    claimedAccountId: 'AC-1002',
+                    customerNameBn: 'নুসরাত চৌধুরী',
+                    customerNameEn: 'Nusrat Chowdhury',
+                    nidSubmitted: 'NID-7739104',
+                    kycVerified: true,
+                    feePaid: true,
+                    deliveryDaysLeft: 3,
+                    status: 'pending_verify'
+                },
+                {
+                    id: 'CHQ-202',
+                    claimedAccountId: 'AC-8840',
+                    customerNameBn: 'আরিফুল খান',
+                    customerNameEn: 'Ariful Khan',
+                    nidSubmitted: 'NID-3321908',
+                    kycVerified: false,
+                    feePaid: true,
+                    deliveryDaysLeft: 3,
+                    status: 'pending_verify'
+                }
+            ];
+
+            st.atmCards = [
+                {
+                    id: 'CARD-301',
+                    claimedAccountId: 'AC-1003',
+                    customerNameBn: 'মেহেদী রহমান',
+                    customerNameEn: 'Mehedi Rahman',
+                    nidSubmitted: 'NID-6612098',
+                    kycVerified: true,
+                    activeHoursLeft: 24,
+                    status: 'pending_verify'
+                },
+                {
+                    id: 'CARD-302',
+                    claimedAccountId: 'AC-7711',
+                    customerNameBn: 'শাওন আহমেদ',
+                    customerNameEn: 'Shaon Ahmed',
+                    nidSubmitted: 'NID-9910234',
+                    kycVerified: true,
+                    activeHoursLeft: 24,
+                    status: 'pending_verify'
+                }
+            ];
+
+            st.mfsRequests = [
+                { id: 'MFS-401', type: 'cash_in', accountId: 'AC-1001', customerNameBn: 'তানভীর হাসান', customerNameEn: 'Tanvir Hasan', amount: 15000, status: 'pending' },
+                { id: 'MFS-402', type: 'kyc_signup', accountId: null, customerNameBn: 'সাবরিনা আক্তার', customerNameEn: 'Sabrina Akter', nidSubmitted: 'NID-4489120', amount: 5000, kyc: true, face: true, status: 'pending' }
+            ];
+
+            st.utilityBills = [
+                { id: 'BILL-601', billTypeBn: 'বিদ্যুৎ বিল (DESCO)', billTypeEn: 'Electricity Bill (DESCO)', customerNameBn: 'তানভীর হাসান', customerNameEn: 'Tanvir Hasan', meterNo: 'MTR-55821', accountId: 'AC-1001', amount: 4200, docOk: true, status: 'pending' },
+                { id: 'BILL-602', billTypeBn: 'গ্যাস ও পানি বিল', billTypeEn: 'Gas & Water Bill', customerNameBn: 'নুসরাত চৌধুরী', customerNameEn: 'Nusrat Chowdhury', meterNo: 'GAS-11904', accountId: 'AC-1002', amount: 2600, docOk: false, status: 'pending' }
+            ];
+
+            st.irregularities = [
+                {
+                    id: 'IRR-701',
+                    kind: 'cheque_dishonor',
+                    accountId: 'AC-1003',
+                    customerNameBn: 'মেহেদী রহমান',
+                    customerNameEn: 'Mehedi Rahman',
+                    amount: 35000,
+                    penalCodeBn: 'নেগোশিয়েবল ইনস্ট্রুমেন্টস অ্যাক্ট ধারা ১৩৮ (চেক ডিজঅনার)',
+                    penalCodeEn: 'Negotiable Instruments Act Sec 138 (Cheque Dishonor)',
+                    evidenceBn: 'চেক নং #CHQ-7712 পর্যাপ্ত তহবিল না থাকায় ক্লিয়ারিং হাউসে ২ বার ডিজঅনার হয়েছে।',
+                    evidenceEn: 'Cheque #CHQ-7712 dishonored twice at clearing house due to insufficient funds.',
+                    policeStationBn: 'মতিঝিল মডেল থানা (জিডি নং #৪১২)',
+                    policeStationEn: 'Motijheel Model Police Station (GD #412)',
+                    interrogationNoteBn: 'গ্রাহক দাবি করেছেন ব্যবসায়িক পেমেন্ট আটকে থাকায় তহবিল ঘাটতি হয়েছে, তবে কোনো বৈধ চুক্তিপত্র দেখাতে পারেননি।',
+                    interrogationNoteEn: 'Client claimed delayed business payment caused shortfall, but failed to produce valid contract proof.',
+                    interrogated: false,
+                    validExcuse: false,
+                    accountClosed: false,
+                    closeDeadlineDay: 3,
+                    caseOptionUntilDay: 10,
+                    caseFiled: false,
+                    resolved: false
+                },
+                {
+                    id: 'IRR-702',
+                    kind: 'money_laundering',
+                    accountId: 'AC-1001',
+                    customerNameBn: 'তানভীর হাসান',
+                    customerNameEn: 'Tanvir Hasan',
+                    amount: 480000,
+                    penalCodeBn: 'মানি লন্ডারিং প্রতিরোধ আইন ২০১২ (সন্দেহজনক স্তরবিন্যাস লেনদেন)',
+                    penalCodeEn: 'Money Laundering Prevention Act 2012 (Structuring / Layering)',
+                    evidenceBn: '২ ঘণ্টার মধ্যে ৭টি ভিন্ন অজ্ঞাত উৎস থেকে ৳৪,৮০,০০০ জমা ও বিদেশে হুন্ডি-সদৃশ স্থানান্তরের চেষ্টা।',
+                    evidenceEn: 'BDT 480,000 deposited from 7 unknown sources within 2 hours with attempted cross-border layering.',
+                    policeStationBn: 'সিআইডি ফাইন্যান্সিয়াল ক্রাইম ইউনিট (কেস রেফ #AML-90)',
+                    policeStationEn: 'CID Financial Crime Unit (Case Ref #AML-90)',
+                    interrogationNoteBn: 'সন্দেহজনক তহবিলের উৎস সম্পর্কে কোনো ইনভয়েস বা কর নথি উপস্থাপন করতে ব্যর্থ।',
+                    interrogationNoteEn: 'Failed to submit any invoice or tax records explaining the source of funds.',
+                    interrogated: false,
+                    validExcuse: false,
+                    accountClosed: false,
+                    closeDeadlineDay: 3,
+                    caseOptionUntilDay: 10,
+                    caseFiled: false,
+                    resolved: false
+                }
+            ];
+
+            st.remittances = [
+                { id: 'FX-801', direction: 'inward', customerNameBn: 'তানভীর হাসান', customerNameEn: 'Tanvir Hasan', country: 'UAE', amountBdt: 95000, status: 'pending' }
+            ];
+
+            st.messages = [
+                {
+                    id: 'MSG-1',
+                    day: 1,
+                    channel: 'Phone',
+                    senderBn: 'ফোন কাস্টমার কেয়ার (Phone)',
+                    senderEn: 'Phone Call Center (Phone)',
+                    customerNameBn: 'মেহেদী রহমান',
+                    customerNameEn: 'Mehedi Rahman',
+                    textBn: 'মেহেদী রহমান — প্রশ্ন: আমি একজন শিক্ষার্থী—শিক্ষা লোনের ন্যূনতম ব্যালেন্স ও ক্রেডিট স্কোর শর্ত কী?',
+                    textEn: 'Mehedi Rahman — Query: I am a student—what are the min balance & credit score criteria for Education Loan?',
+                    replyOptions: [
+                        {
+                            id: 'opt-edu-correct',
+                            bn: 'শিক্ষা লোনের জন্য ন্যূনতম ৳১৫,০০০ ব্যালেন্স, ৬২০+ ক্রেডিট স্কোর ও ভর্তি সনদ প্রয়োজন।',
+                            en: 'Education Loan requires min BDT 15,000 balance, 620+ credit score & admission proof.',
+                            correct: true
+                        },
+                        {
+                            id: 'opt-edu-wrong1',
+                            bn: 'শিক্ষা লোনের জন্য কোনো অ্যাকাউন্ট বা কাগজপত্র লাগে না, আজই টাকা পাবেন।',
+                            en: 'No account or papers needed for Education Loan, instant cash today.',
+                            correct: false
+                        }
+                    ],
+                    replied: false,
+                    unread: true
+                },
+                {
+                    id: 'MSG-2',
+                    day: 1,
+                    channel: 'Email',
+                    senderBn: 'ইমেইল সাপোর্ট (Email)',
+                    senderEn: 'Email Support (Email)',
+                    customerNameBn: 'নুসরাত চৌধুরী',
+                    customerNameEn: 'Nusrat Chowdhury',
+                    textBn: 'নুসরাত চৌধুরী — প্রশ্ন: আমার অ্যাকাউন্টে অচেনা ডিভাইস থেকে হ্যাকের চেষ্টা হয়েছে, এখন কী করব?',
+                    textEn: 'Nusrat Chowdhury — Query: Unknown device hack attempt on my account, what should I do?',
+                    replyOptions: [
+                        {
+                            id: 'opt-hack-correct',
+                            bn: 'নিরাপত্তার স্বার্থে আপনার অ্যাকাউন্ট সাময়িক ক্লোজ/ফ্রিজ ও আইনি সহায়তা চালু করা হচ্ছে; যাচাই শেষে পুনরায় সচল হবে।',
+                            en: 'For security, your account is being frozen/closed with legal aid and will be reactivated once verified.',
+                            correct: true
+                        },
+                        {
+                            id: 'opt-hack-wrong',
+                            bn: 'এটি কোনো বিষয় নয়, আপনার পাসওয়ার্ড সবাইকে শেয়ার করে রাখুন।',
+                            en: 'Not an issue, keep sharing your password openly.',
+                            correct: false
+                        }
+                    ],
+                    replied: false,
+                    unread: true
+                }
+            ];
+
+            st.accountSecurityCases = [
+                {
+                    id: 'SEC-101',
+                    accountId: 'AC-1002',
+                    customerNameBn: 'নুসরাত চৌধুরী',
+                    customerNameEn: 'Nusrat Chowdhury',
+                    channel: 'Email',
+                    issueBn: 'সন্দেহজনক হ্যাকিং ও অননুমোদিত ট্রান্সফার চেষ্টা (IP: 103.48.xx.xx)',
+                    issueEn: 'Suspected account hack & unauthorized transfer attempt (IP: 103.48.xx.xx)',
+                    step: 'reported',
+                    deadlineDay: 3
+                }
+            ];
+
+            addLedgerEntry(st, 'Opening Capital', 5000000, 'in', 'প্রারম্ভিক ব্যাংক মূলধন', 'Initial Bank Capital');
+        }
+
+        function loadGameState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (parsed && typeof parsed === 'object' && parsed.day) {
+                        return parsed;
+                    }
+                }
+            } catch (e) {
+                console.warn('Storage load fallback:', e);
+            }
+            return createInitialState();
+        }
+
+        function saveGameState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            } catch (e) {
+                console.warn('Storage save warning:', e);
+            }
+        }
+
+        function isWeekendHoliday(dayNum) {
+            const mod = (dayNum - 1) % 7;
+            return mod === 5 || mod === 6;
+        }
+
+        function isOnlineLocked() {
+            return (state.mfsMaintenanceHours || 0) > 0 || (state.portalMaintenanceHours || 0) > 0;
+        }
+
+        function showToast(msg, type = 'info') {
+            const box = document.getElementById('toastBox');
+            if (!box) return;
+            const colors = {
+                info: 'bg-slate-900 border-cyan-500/40 text-cyan-200',
+                success: 'bg-emerald-950/95 border-emerald-500/50 text-emerald-200',
+                error: 'bg-rose-950/95 border-rose-500/50 text-rose-200'
+            };
+            const el = document.createElement('div');
+            el.className = `pointer-events-auto rounded-xl border px-3.5 py-2.5 text-xs font-medium shadow-xl transition-all ${colors[type] || colors.info}`;
+            el.textContent = msg;
+            box.appendChild(el);
+            setTimeout(() => {
+                el.style.opacity = '0';
+                setTimeout(() => el.remove(), 250);
+            }, 3400);
+        }
+
+        function pushMessage(senderBn, senderEn, textBn, textEn) {
+            state.messages.unshift({
+                id: 'MSG-' + Date.now() + '-' + Math.floor(Math.random() * 99),
+                day: state.day,
+                channel: 'System',
+                senderBn: senderBn,
+                senderEn: senderEn || senderBn,
+                textBn: textBn,
+                textEn: textEn || textBn,
+                replied: true,
+                unread: false
+            });
+            if (state.messages.length > 50) state.messages.length = 50;
+        }
+
+        function spendAp(cost = 1) {
+            if (state.ap < cost) {
+                showToast(t('আজকের কাজের লিমিট (AP) শেষ! পরবর্তী দিনে যান।', 'Daily AP exhausted! Advance to next day.'), 'error');
+                return false;
+            }
+            state.ap -= cost;
+            return true;
+        }
+
+        function recordInspectionMistake(reasonBn, reasonEn, fine = 15000) {
+            state.mistakes += 1;
+            state.reputation = Math.max(0, state.reputation - 4);
+            addLedgerEntry(state, 'Inspection Penalty', fine, 'out', reasonBn, reasonEn);
+            showToast(`⚠️ ${t('ইনসপেকশন ভুল', 'Inspection Mistake')} (${state.mistakes}/${state.maxMistakes}): ${isBn() ? reasonBn : reasonEn}`, 'error');
+
+            if (state.mistakes >= state.maxMistakes) {
+                openModal(
+                    t('১৫টি ইনসপেকশন ভুল — ব্যাংক লাইসেন্স স্থগিত!', '15 Inspection Mistakes — License Suspended!'),
+                    `<p class="text-rose-300">${t('সর্বোচ্চ ১৫টি ইনসপেকশন ভুল হওয়ায় নিয়ন্ত্রক সংস্থা গেমটি প্রথম থেকে রিসেট করছে।', 'Reached 15 inspection mistakes. Regulatory audit is restarting the simulation from Day 1.')}</p>`,
+                    [
+                        {
+                            label: t('নতুন করে শুরু করুন', 'Restart Simulation'),
+                            cls: 'bg-rose-500 text-white font-bold',
+                            onClick: () => {
+                                state = createInitialState();
+                                saveGameState();
+                                closeModal();
+                                renderAll();
+                            }
+                        }
+                    ]
+                );
+            }
+        }
+
+        function findActiveAccountForClaim(claimedAccountId, customerNameBn, customerNameEn) {
+            if (claimedAccountId) {
+                const byId = state.accounts.find((a) => a.id === claimedAccountId && a.status === 'active');
+                if (byId) return byId;
+            }
+            return state.accounts.find(
+                (a) =>
+                    a.status === 'active' &&
+                    ((customerNameBn && a.customerNameBn === customerNameBn) ||
+                     (customerNameEn && a.customerNameEn === customerNameEn))
+            ) || null;
+        }
+
+        // ==========================================
+        // MANUAL DOCUMENT & ACCOUNT VERIFICATION MODAL
+        // ==========================================
+        function openManualVerifyModal(category, itemId) {
+            let item = null;
+            if (category === 'counter') item = state.counterRequests.find((r) => r.id === itemId);
+            if (category === 'chequebook') item = state.chequebooks.find((c) => c.id === itemId);
+            if (category === 'atmcard') item = state.atmCards.find((c) => c.id === itemId);
+            if (category === 'bill') item = state.utilityBills.find((b) => b.id === itemId);
+            if (!item) return;
+
+            const claimedId = item.claimedAccountId || item.accountId || '';
+            const cNameBn = item.customerNameBn || item.customerName || '';
+            const cNameEn = item.customerNameEn || item.customerName || '';
+            const matchedAcc = findActiveAccountForClaim(claimedId, cNameBn, cNameEn);
+
+            const dbListHtml = state.accounts.map((a) => `
+                <div class="flex items-center justify-between text-[11px] px-2.5 py-1.5 rounded-lg bg-slate-900/90 border ${matchedAcc && matchedAcc.id === a.id ? 'border-emerald-500/60 text-emerald-200' : 'border-slate-800 text-slate-300'}">
+                    <span><strong>${a.id}</strong> • ${escapeHtml(getName(a))} (${a.nid || 'NID-N/A'})</span>
+                    <span>${formatMoney(a.balance)} | ${t('চেক', 'Chq')}:${a.hasChequebook ? '✓' : '✕'} | ATM:${a.hasAtmCard ? '✓' : '✕'} | ${a.status.toUpperCase()}</span>
+                </div>
+            `).join('');
+
+            let docDetailsHtml = `
+                <div class="rounded-xl bg-slate-900 border border-slate-700 p-3 text-xs space-y-1.5">
+                    <div class="font-bold text-cyan-300">${t('আবেদনকারীর দাখিলকৃত ডকুমেন্ট ও তথ্য', 'Submitted Application & Document Dossier')}</div>
+                    <div>${t('আবেদন আইডি', 'Application ID')}: <strong>${item.id}</strong></div>
+                    <div>${t('গ্রাহকের নাম', 'Applicant Name')}: <strong>${escapeHtml(getName(item))}</strong></div>
+                    <div>${t('দাবিকৃত অ্যাকাউন্ট নং', 'Claimed Account No')}: <strong class="text-amber-300">${claimedId || t('নতুন অ্যাকাউন্ট আবেদন', 'New Account Application')}</strong></div>
+                    ${item.nidSubmitted ? `<div>${t('জাতীয় পরিচয়পত্র (NID)', 'National ID (NID)')}: <strong>${escapeHtml(item.nidSubmitted)}</strong></div>` : ''}
+                    ${item.chequeLeafNo ? `<div>${t('চেক পাতা নম্বর', 'Cheque Leaf No')}: <strong>${escapeHtml(item.chequeLeafNo)}</strong> • ${t('স্বাক্ষর মিল', 'Signature Match')}: <strong>${item.signatureMatch ? t('হ্যাঁ (মিলেছে)', 'Yes (Verified)') : t('না (অমিল)', 'No (Mismatch)')}</strong></div>` : ''}
+                    ${item.meterNo ? `<div>${t('মিটার/বিল রেফারেন্স', 'Meter/Bill Ref')}: <strong>${escapeHtml(item.meterNo)}</strong> • ${t('কাগজপত্র বৈধ', 'Document Valid')}: <strong>${item.docOk ? '✓' : '✕'}</strong></div>` : ''}
+                    ${item.amount ? `<div>${t('লেনদেন/লোনের পরিমাণ', 'Amount')}: <strong class="text-emerald-300">${formatMoney(item.amount)}</strong></div>` : ''}
+                    ${item.type === 'loan' ? `<div>${t('লোন ক্যাটাগরি', 'Loan Category')}: <strong>${isBn() ? LOAN_CRITERIA[item.loanType]?.bn : LOAN_CRITERIA[item.loanType]?.en}</strong> (${t('ন্যূনতম ব্যালেন্স', 'Min Bal')}: ${formatMoney(LOAN_CRITERIA[item.loanType]?.minBalance || 0)}, ${t('স্কোর', 'Score')}: ${LOAN_CRITERIA[item.loanType]?.minCreditScore || 0}+)</div>` : ''}
+                    <div>KYC: <strong>${item.kyc === false ? '✕' : '✓'}</strong> • Face/Biometric: <strong>${item.face === false ? '✕' : '✓'}</strong> • Doc Authentic: <strong>${item.docValid === false || item.docOk === false || item.kycVerified === false ? '✕' : '✓'}</strong></div>
+                </div>
+            `;
+
+            openModal(
+                t('ম্যানুয়াল ডকুমেন্ট ও অ্যাকাউন্ট ভেরিফিকেশন ইন্সপেক্টর', 'Manual Document & Account Verification Inspector'),
+                `
+                ${docDetailsHtml}
+                <div class="space-y-1.5">
+                    <div class="text-xs font-bold text-emerald-300">${t('ব্যাংকের কোর ডাটাবেস (নিজে মিলিয়ে দেখুন গ্রাহকের সক্রিয় অ্যাকাউন্ট আছে কিনা)', 'Core Bank Account Registry (Verify if applicant holds an active account)')}</div>
+                    <div class="space-y-1 max-h-36 overflow-y-auto">${dbListHtml}</div>
+                </div>
+                <div class="pt-1 space-y-1.5">
+                    <label class="flex items-center gap-2 text-xs text-slate-200 cursor-pointer">
+                        <input id="chkManualVerified" type="checkbox" class="rounded bg-slate-800 border-slate-600">
+                        <span>${t('আমি ব্যাংকের ডাটাবেসে গ্রাহকের অ্যাকাউন্ট ও ডকুমেন্ট ম্যানুয়ালি যাচাই করেছি।', 'I have manually verified the applicant’s bank account and documents against the registry.')}</span>
+                    </label>
+                    <label class="block text-xs text-slate-400">${t('রিজেক্ট করলে কারণ/ফ্ল্যাগ নির্বাচন করুন:', 'If rejecting, select rejection flag/reason:')}</label>
+                    <select id="manualRejectFlag" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-xs text-white">
+                        <option value="FLAG-NO-ACC">${t('FLAG-NO-ACC — ব্যাংকে কোনো সক্রিয় অ্যাকাউন্ট পাওয়া যায়নি', 'FLAG-NO-ACC — No active bank account found in registry')}</option>
+                        <option value="FLAG-NO-CHQ">${t('FLAG-NO-CHQ — গ্রাহকের নামে চেকবই ইস্যু করা নেই বা স্বাক্ষর অমিল', 'FLAG-NO-CHQ — No issued chequebook or signature mismatch')}</option>
+                        <option value="FLAG-DOC">${t('FLAG-DOC — ভুয়া/অসম্পূর্ণ ডকুমেন্ট বা KYC/Face অমিল', 'FLAG-DOC — Invalid/incomplete document or KYC/Face mismatch')}</option>
+                        <option value="FLAG-CRITERIA">${t('FLAG-CRITERIA — অপর্যাপ্ত ব্যালেন্স বা ক্রেডিট স্কোর শর্ত পূরণ হয়নি', 'FLAG-CRITERIA — Insufficient balance or credit score criteria unmet')}</option>
+                    </select>
+                </div>
+                `,
+                [
+                    { label: t('বন্ধ করুন', 'Close'), cls: 'bg-slate-800 text-slate-300', onClick: closeModal },
+                    {
+                        label: t('✕ রিজেক্ট ও ফ্ল্যাগ করুন', '✕ Reject & Flag'),
+                        cls: 'bg-rose-500 hover:bg-rose-400 text-white font-bold',
+                        onClick: () => {
+                            const flag = document.getElementById('manualRejectFlag')?.value || 'FLAG-DOC';
+                            executeManualDecision(category, itemId, 'reject', flag);
+                        }
+                    },
+                    {
+                        label: t('✓ ম্যানুয়ালি Approve করুন', '✓ Manually Approve'),
+                        cls: 'bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold',
+                        onClick: () => {
+                            const checked = document.getElementById('chkManualVerified')?.checked;
+                            if (!checked) {
+                                showToast(t('Approve করার আগে ম্যানুয়াল যাচাই চেকবক্সে টিক দিন!', 'Tick the manual verification checkbox before approving!'), 'error');
+                                return;
+                            }
+                            executeManualDecision(category, itemId, 'approve', null);
+                        }
+                    }
+                ]
+            );
+        }
+
+        function executeManualDecision(category, itemId, decision, rejectFlag) {
+            closeModal();
+            if (category === 'counter') {
+                if (decision === 'approve') {
+                    approveCounterRequest(itemId);
+                } else {
+                    const req = state.counterRequests.find((r) => r.id === itemId);
+                    if (!req || req.status !== 'pending') return;
+                    if (!spendAp(1)) return;
+                    const acc = findActiveAccountForClaim(req.claimedAccountId, req.customerNameBn, req.customerNameEn);
+                    const crit = req.type === 'loan' ? (LOAN_CRITERIA[req.loanType] || LOAN_CRITERIA.education) : null;
+                    const hasRealIssue =
+                        (!acc && req.type !== 'open_account') ||
+                        !req.kyc ||
+                        !req.face ||
+                        req.docValid === false ||
+                        (req.type === 'withdraw_cheque' && (!acc || !acc.hasChequebook || req.signatureMatch === false || acc.balance < req.amount)) ||
+                        (req.type === 'withdraw_cash' && (!acc || acc.balance < req.amount)) ||
+                        (crit && (!acc || acc.balance < crit.minBalance || (req.creditScore || acc.creditScore) < crit.minCreditScore)) ||
+                        (req.type === 'credit_card' && (!acc || acc.balance < 50000 || (req.creditScore || acc.creditScore) < 720));
+
+                    if (!hasRealIssue) {
+                        recordInspectionMistake(
+                            `সব ডকুমেন্ট ও অ্যাকাউন্ট সঠিক থাকা সত্ত্বেও ${getName(req)} এর আবেদন রিজেক্ট করা হয়েছে`,
+                            `Rejected valid application of ${getName(req)} despite valid account & docs`,
+                            15000
+                        );
+                    } else {
+                        state.reputation = Math.min(100, state.reputation + 2);
+                        showToast(t(`নির্ভুল ম্যানুয়াল রিজেকশন (${rejectFlag}) সম্পন্ন (+২ রেপুটেশন)!`, `Accurate manual rejection (${rejectFlag}) (+2 Rep)!`), 'success');
+                    }
+                    req.status = 'rejected';
+                    req.flag = rejectFlag;
+                    saveGameState();
+                    renderAll();
+                }
+            } else if (category === 'chequebook') {
+                const chq = state.chequebooks.find((c) => c.id === itemId);
+                if (!chq) return;
+                const acc = findActiveAccountForClaim(chq.claimedAccountId, chq.customerNameBn, chq.customerNameEn);
+                if (decision === 'approve') {
+                    if (!spendAp(1)) return;
+                    if (!acc || chq.kycVerified === false) {
+                        recordInspectionMistake(
+                            `ব্যাংকে সক্রিয় অ্যাকাউন্ট না থাকা সত্ত্বেও ${getName(chq)} এর চেকবই ইস্যু অনুমোদন করা হয়েছে`,
+                            `Approved chequebook for ${getName(chq)} without an active bank account`,
+                            20000
+                        );
+                        return;
+                    }
+                    chq.status = 'processing';
+                    chq.deliveryDaysLeft = 3;
+                    addLedgerEntry(state, 'Chequebook Issue Fee', 500, 'in', `${getName(acc)} চেকবই ফি`, `${getName(acc)} Chequebook Fee`);
+                    showToast(t('চেকবই ম্যানুয়াল ভেরিফাই সম্পন্ন — ৩ দিন পর গ্রাহক পাবেন!', 'Chequebook verified — delivered in 3 days!'), 'success');
+                } else {
+                    if (!spendAp(1)) return;
+                    if (acc && chq.kycVerified !== false) {
+                        recordInspectionMistake(`বৈধ অ্যাকাউন্টধারী ${getName(chq)} এর চেকবই আবেদন অকারণে রিজেক্ট করা হয়েছে`, `Rejected valid chequebook request for ${getName(chq)}`, 15000);
+                    } else {
+                        state.reputation = Math.min(100, state.reputation + 2);
+                        showToast(t(`অ্যাকাউন্ট না থাকায় চেকবই আবেদন সঠিকভবে রিজেক্ট (${rejectFlag}) হয়েছে!`, `Correctly rejected chequebook without account (${rejectFlag})!`), 'success');
+                    }
+                    chq.status = 'rejected';
+                    chq.flag = rejectFlag;
+                }
+                saveGameState();
+                renderAll();
+            } else if (category === 'atmcard') {
+                const card = state.atmCards.find((c) => c.id === itemId);
+                if (!card) return;
+                const acc = findActiveAccountForClaim(card.claimedAccountId, card.customerNameBn, card.customerNameEn);
+                if (decision === 'approve') {
+                    if (!spendAp(1)) return;
+                    if (!acc || card.kycVerified === false) {
+                        recordInspectionMistake(
+                            `সক্রিয় অ্যাকাউন্ট ছাড়াই ${getName(card)} এর ATM কার্ড অনুমোদন করা হয়েছে`,
+                            `Approved ATM card for ${getName(card)} without active bank account`,
+                            20000
+                        );
+                        return;
+                    }
+                    card.status = 'activating';
+                    card.activeHoursLeft = 24;
+                    addLedgerEntry(state, 'ATM Card Issuance Fee', 800, 'in', `${getName(acc)} ATM কার্ড ফি`, `${getName(acc)} ATM Card Fee`);
+                    showToast(t('ATM কার্ড ভেরিফাই সম্পন্ন — ২৪ ঘণ্টার মধ্যে অ্যাক্টিভ হবে!', 'ATM Card verified — activates in 24h!'), 'success');
+                } else {
+                    if (!spendAp(1)) return;
+                    if (acc && card.kycVerified !== false) {
+                        recordInspectionMistake(`বৈধ অ্যাকাউন্টধারী ${getName(card)} এর ATM কার্ড অকারণে রিজেক্ট করা হয়েছে`, `Rejected valid ATM card for ${getName(card)}`, 15000);
+                    } else {
+                        state.reputation = Math.min(100, state.reputation + 2);
+                        showToast(t(`অ্যাকাউন্ট না থাকায় ATM কার্ড আবেদন সঠিকভাবে রিজেক্ট (${rejectFlag}) হয়েছে!`, `Correctly rejected ATM card without account (${rejectFlag})!`), 'success');
+                    }
+                    card.status = 'rejected';
+                    card.flag = rejectFlag;
+                }
+                saveGameState();
+                renderAll();
+            } else if (category === 'bill') {
+                handleUtilityBill(itemId, decision === 'approve' ? 'approve' : 'flag');
+            }
+        }
+
+        // ==========================================
+        // DETAILED LEGAL & CRIME CASE DOSSIER MODAL
+        // ==========================================
+        function openCaseDossierModal(irrId) {
+            const irr = state.irregularities.find((i) => i.id === irrId);
+            if (!irr) return;
+
+            openModal(
+                t(`অপরাধ ও মামলা কেস-ফাইল ডসিয়ার (${irr.id})`, `Crime & Legal Case Dossier (${irr.id})`),
+                `
+                <div class="rounded-xl bg-slate-900 border border-rose-500/30 p-3.5 text-xs space-y-2">
+                    <div class="flex items-center justify-between flex-wrap gap-2">
+                        <span class="font-extrabold text-rose-300 uppercase">${irr.kind.replace('_', ' ')}</span>
+                        <span class="px-2 py-0.5 rounded bg-slate-800 text-amber-300">${t('অ্যাকাউন্ট', 'Account')}: ${irr.accountId}</span>
+                    </div>
+                    <div>${t('অভিযুক্ত গ্রাহক', 'Accused Client')}: <strong>${escapeHtml(getName(irr))}</strong> • ${t('জড়িত অর্থ', 'Amount Involved')}: <strong class="text-rose-300">${formatMoney(irr.amount)}</strong></div>
+                    <div><strong class="text-cyan-300">${t('আইন ও ধারা', 'Applicable Penal Code')}:</strong> ${escapeHtml(isBn() ? irr.penalCodeBn : irr.penalCodeEn)}</div>
+                    <div><strong class="text-amber-300">${t('তদন্ত ও এভিডেন্স', 'Forensic Evidence')}:</strong> ${escapeHtml(isBn() ? irr.evidenceBn : irr.evidenceEn)}</div>
+                    <div><strong class="text-indigo-300">${t('সংশ্লিষ্ট থানা / তদন্ত সংস্থা', 'Police Station / Investigation Unit')}:</strong> ${escapeHtml(isBn() ? irr.policeStationBn : irr.policeStationEn)}</div>
+                    <div class="p-2.5 rounded-lg bg-slate-950/80 border border-slate-800">
+                        <strong class="text-emerald-300">${t('জিজ্ঞাসাবাদ রিপোর্ট', 'Interrogation Statement')}:</strong>
+                        <p class="text-slate-300 mt-1">${irr.interrogated ? escapeHtml(isBn() ? irr.interrogationNoteBn : irr.interrogationNoteEn) : t('এখনো জিজ্ঞাসাবাদ সম্পন্ন হয়নি। নিচের বাটনে ক্লিক করে জিজ্ঞাসাবাদ করুন।', 'Interrogation not yet conducted. Click Interrogate below.')}</p>
+                    </div>
+                    <div class="text-[11px] text-slate-400">
+                        ${t('আইনি নিয়ম: ১) জিজ্ঞাসাবাদ করুন → ২) উপযুক্ত কারণ না পেলে আগে অ্যাকাউন্ট ক্লোজ করুন (না করলে পেনাল্টি) → ৩) অ্যাকাউন্ট ক্লোজের পর ৭ দিন পর্যন্ত ঐচ্ছিক মামলা দায়ের করা যাবে।', 'Legal Protocol: 1) Interrogate → 2) Close account first (penalty if skipped) → 3) Optional lawsuit window remains open for 7 days after closure.')}
+                    </div>
+                </div>
+                `,
+                [
+                    { label: t('বন্ধ করুন', 'Close'), cls: 'bg-slate-800 text-slate-300', onClick: closeModal },
+                    ...(!irr.interrogated ? [{
+                        label: t('১. জিজ্ঞাসাবাদ রেকর্ড করুন', '1. Record Interrogation'),
+                        cls: 'bg-cyan-500 text-slate-950 font-bold',
+                        onClick: () => { closeModal(); handleIrregularityStep(irr.id, 'interrogate'); }
+                    }] : []),
+                    ...(!irr.accountClosed ? [{
+                        label: t('২. অ্যাকাউন্ট ক্লোজ করুন', '2. Close Account'),
+                        cls: 'bg-amber-500 text-slate-950 font-bold',
+                        onClick: () => { closeModal(); handleIrregularityStep(irr.id, 'close_account'); }
+                    }] : []),
+                    ...(irr.accountClosed && !irr.caseFiled ? [{
+                        label: t('৩. থানা ও আদালতে মামলা করুন', '3. File Court & Police Case'),
+                        cls: 'bg-rose-500 text-white font-bold',
+                        onClick: () => { closeModal(); handleIrregularityStep(irr.id, 'file_case'); }
+                    }] : [])
+                ]
+            );
+        }
+
+        function advanceOneHour() {
+            state.hour = (state.hour + 1) % 24;
+            if (state.mfsMaintenanceHours > 0) {
+                state.mfsMaintenanceHours = Math.max(0, state.mfsMaintenanceHours - 1);
+                if (state.mfsMaintenanceHours === 0) {
+                    pushMessage(
+                        'MFS সার্ভার',
+                        'MFS Server',
+                        '১২ ঘণ্টার সার্ভার আপডেট সম্পন্ন! সকল অনলাইন সার্ভিস স্বয়ংক্রিয়ভাবে চালু হয়েছে।',
+                        '12h server update completed! All online services resumed automatically.'
+                    );
+                    showToast(t('MFS সার্ভার আপডেট শেষ — অনলাইন সার্ভিস স্বয়ংক্রিয়ভাবে চালু!', 'MFS update finished — Online services resumed!'), 'success');
+                }
+            }
+            if (state.portalMaintenanceHours > 0) {
+                state.portalMaintenanceHours = Math.max(0, state.portalMaintenanceHours - 1);
+            }
+            state.atms.forEach((atm) => {
+                if (atm.maintHoursLeft > 0) {
+                    atm.maintHoursLeft = Math.max(0, atm.maintHoursLeft - 1);
+                }
+            });
+            state.atmCards.forEach((c) => {
+                if (c.status === 'activating' && c.activeHoursLeft > 0) {
+                    c.activeHoursLeft = Math.max(0, c.activeHoursLeft - 1);
+                    if (c.activeHoursLeft === 0) {
+                        c.status = 'active';
+                        const acc = findActiveAccountForClaim(c.claimedAccountId, c.customerNameBn, c.customerNameEn);
+                        if (acc) acc.hasAtmCard = true;
+                    }
+                }
+            });
+            saveGameState();
+            renderAll();
+        }
+
+        function advanceNextDay() {
+            const prevDay = state.day;
+            const prevDayOfMonth = ((prevDay - 1) % DAYS_PER_MONTH) + 1;
+
+            if (prevDayOfMonth === 1 && !state.statementSentThisMonth) {
+                recordInspectionMistake('মাসের ১ তারিখে গ্রাহকদের অ্যাকাউন্ট স্টেটমেন্ট বার্তা পাঠানো হয়নি', 'Failed to send monthly statement notice on Day 1', 15000);
+            }
+            if (prevDayOfMonth === 9 && !state.maintenanceNoticeSentThisMonth) {
+                recordInspectionMistake('১০ তারিখের সার্ভার রক্ষণাবেক্ষণের ১ দিন আগে (৯ তারিখে) সতর্কবার্তা পাঠানো হয়নি', 'Failed to send maintenance notice 1 day before Day 10', 15000);
+            }
+
+            state.day += 1;
+            state.hour = 10;
+            state.ap = state.maxAp;
+            const newDayOfMonth = ((state.day - 1) % DAYS_PER_MONTH) + 1;
+
+            if (newDayOfMonth === 1) {
+                state.statementSentThisMonth = false;
+                state.maintenanceNoticeSentThisMonth = false;
+            }
+
+            if (newDayOfMonth === 10) {
+                state.mfsMaintenanceHours = 12;
+                pushMessage(
+                    'MFS সার্ভার রক্ষণাবেক্ষণ',
+                    'MFS Maintenance',
+                    'মাসের ১০ তারিখ নির্ধারিত ১২ ঘণ্টার MFS সার্ভার আপডেট শুরু হয়েছে। সকল অনলাইন সার্ভিস ১২ ঘণ্টা বন্ধ থাকবে।',
+                    'Scheduled 12h MFS server update started on Day 10. All online services paused for 12 hours.'
+                );
+            } else if (state.mfsMaintenanceHours > 0) {
+                state.mfsMaintenanceHours = 0;
+                pushMessage(
+                    'MFS সার্ভার',
+                    'MFS Server',
+                    '১২ ঘণ্টার সার্ভার আপডেট সম্পন্ন হয়ে সব অনলাইন সেবা স্বয়ংক্রিয়ভাবে চালু হয়েছে।',
+                    '12h server update complete; online services resumed automatically.'
+                );
+            }
+
+            state.portalMaintenanceHours = 0;
+
+            // Process 3-day account openings & loans
+            state.counterRequests.forEach((req) => {
+                if (req.status === 'processing' && req.processDays > 0) {
+                    req.processDays -= 1;
+                    if (req.processDays <= 0) {
+                        req.status = 'completed';
+                        if (req.type === 'open_account') {
+                            const newAccId = 'AC-' + (1000 + state.accounts.length + 1);
+                            state.accounts.push({
+                                id: newAccId,
+                                customerNameBn: req.customerNameBn,
+                                customerNameEn: req.customerNameEn,
+                                nid: req.nidSubmitted || 'NID-' + Math.floor(1000000 + Math.random() * 8999999),
+                                balance: req.amount,
+                                creditScore: req.creditScore || 660,
+                                status: 'active',
+                                hasChequebook: false,
+                                hasAtmCard: false
+                            });
+                            addLedgerEntry(state, 'New Account Deposit', req.amount, 'in', `${req.customerNameBn} (${newAccId}) অ্যাকাউন্ট চালু`, `${req.customerNameEn} (${newAccId}) Account Activated`);
+                        } else if (req.type === 'loan') {
+                            const crit = LOAN_CRITERIA[req.loanType] || LOAN_CRITERIA.education;
+                            const totalRepay = Math.round(req.amount * (1 + crit.interestRate));
+                            const emi = Math.round(totalRepay / 6);
+                            state.loans.push({
+                                id: 'LN-' + (500 + state.loans.length + 1),
+                                accountId: req.claimedAccountId,
+                                customerNameBn: req.customerNameBn,
+                                customerNameEn: req.customerNameEn,
+                                loanType: req.loanType,
+                                principal: req.amount,
+                                emiAmount: emi,
+                                remainingEmis: 6,
+                                missedEmis: 0,
+                                smsSentAt3: false,
+                                courtNoticedAt6: false,
+                                policeFiled: false,
+                                status: 'active'
+                            });
+                            addLedgerEntry(state, 'Loan Disbursed', req.amount, 'out', `${req.customerNameBn} (${crit.bn}) লোন বিতরণ`, `${req.customerNameEn} (${crit.en}) Loan Disbursed`);
+                        }
+                    }
+                }
+            });
+
+            // Chequebook 3-day delivery & ATM card 24h activation
+            state.chequebooks.forEach((chq) => {
+                if (chq.status === 'processing' && chq.deliveryDaysLeft > 0) {
+                    chq.deliveryDaysLeft -= 1;
+                    if (chq.deliveryDaysLeft <= 0) {
+                        chq.status = 'delivered';
+                        const acc = findActiveAccountForClaim(chq.claimedAccountId, chq.customerNameBn, chq.customerNameEn);
+                        if (acc) acc.hasChequebook = true;
+                    }
+                }
+            });
+
+            state.atmCards.forEach((card) => {
+                if (card.status === 'activating') {
+                    card.activeHoursLeft = 0;
+                    card.status = 'active';
+                    const acc = findActiveAccountForClaim(card.claimedAccountId, card.customerNameBn, card.customerNameEn);
+                    if (acc) acc.hasAtmCard = true;
+                }
+            });
+
+            // ATM daily cash usage
+            state.atms.forEach((atm) => {
+                atm.maintHoursLeft = 0;
+                const withdrawn = 35000 + Math.floor(Math.random() * 45000);
+                atm.cash = Math.max(0, atm.cash - withdrawn);
+                if (atm.cash < 50000) {
+                    atm.cashRequested = true;
+                }
+            });
+
+            // Progress Loans & Check 3-EMI / 6-EMI rules
+            state.loans.forEach((ln) => {
+                if (ln.status !== 'active') return;
+                if (ln.missedEmis === 3 && !ln.smsSentAt3) {
+                    recordInspectionMistake(`লোন ${ln.id} টানা ৩টি EMI মিস করলেও ফোনে বার্তা পাঠানো হয়নি`, `Missed 3-EMI SMS notice for loan ${ln.id}`, 15000);
+                }
+                if (ln.missedEmis >= 6 && (!ln.courtNoticedAt6 || !ln.policeFiled)) {
+                    recordInspectionMistake(`লোন ${ln.id} টানা ৬টি EMI মিস করায় কোর্ট নোটিশ ও থানায় অভিযোগ করা হয়নি`, `Missed 6-EMI court notice & police report for loan ${ln.id}`, 25000);
+                }
+                if (Math.random() < 0.65 && ln.remainingEmis > 0) {
+                    ln.remainingEmis -= 1;
+                    addLedgerEntry(state, 'Loan EMI Collected', ln.emiAmount, 'in', `${ln.customerNameBn} (${ln.id}) কিস্তি আদায়`, `${ln.customerNameEn} (${ln.id}) EMI Collected`);
+                    if (ln.remainingEmis <= 0) ln.status = 'paid';
+                } else if (ln.remainingEmis > 0) {
+                    ln.missedEmis += 1;
+                }
+            });
+
+            // Credit Card monthly billing & missed bill conversion to standard EMI loan
+            state.creditCards.forEach((cc) => {
+                if (cc.status !== 'active') return;
+                if (cc.dueAmount > 0) {
+                    cc.missedMonths += 1;
+                    cc.dueAmount = Math.round(cc.dueAmount * 1.03);
+                    if (cc.missedMonths >= 2) {
+                        const emi = Math.round(cc.dueAmount / 6);
+                        state.loans.push({
+                            id: 'LN-CC-' + (500 + state.loans.length + 1),
+                            accountId: cc.accountId,
+                            customerNameBn: cc.customerNameBn,
+                            customerNameEn: cc.customerNameEn,
+                            loanType: 'employment',
+                            principal: cc.dueAmount,
+                            emiAmount: emi,
+                            remainingEmis: 6,
+                            missedEmis: 0,
+                            smsSentAt3: false,
+                            courtNoticedAt6: false,
+                            policeFiled: false,
+                            status: 'active'
+                        });
+                        cc.dueAmount = 0;
+                        cc.missedMonths = 0;
+                        pushMessage(
+                            'ক্রেডিট কার্ড বিভাগ',
+                            'Credit Card Dept',
+                            `${cc.customerNameBn} এর বকেয়া ক্রেডিট কার্ড বিল সাধারণ EMI লোনে রূপান্তরিত হয়েছে।`,
+                            `${cc.customerNameEn}'s overdue card bill converted into standard EMI loan.`
+                        );
+                    }
+                } else if (Math.random() < 0.4) {
+                    cc.dueAmount = 12000 + Math.floor(Math.random() * 18000);
+                }
+            });
+
+            // Irregularities 7-day optional case window & closure penalty
+            state.irregularities.forEach((irr) => {
+                if (!irr.resolved && !irr.accountClosed && state.day > irr.closeDeadlineDay) {
+                    recordInspectionMistake(`অনিয়ম (${irr.id}) এ অ্যাকাউন্ট সময়মতো ক্লোজ করা হয়নি`, `Account for irregularity ${irr.id} was not closed in time`, 20000);
+                    irr.closeDeadlineDay = state.day + 2;
+                }
+                if (!irr.resolved && irr.accountClosed && state.day > irr.caseOptionUntilDay) {
+                    irr.resolved = true;
+                }
+            });
+
+            // Ongoing Court Cases Resolution
+            state.courtCases.forEach((cs) => {
+                if (cs.status === 'ongoing') {
+                    cs.daysRemaining -= 1;
+                    if (cs.daysRemaining <= 0) {
+                        const won = Math.random() < 0.78;
+                        cs.status = won ? 'won' : 'lost';
+                        if (won) {
+                            addLedgerEntry(state, 'Court Verdict Won', cs.claimAmount, 'in', cs.titleBn, cs.titleEn);
+                            state.reputation = Math.min(100, state.reputation + 2);
+                        } else {
+                            state.reputation = Math.max(0, state.reputation - 3);
+                        }
+                    }
+                }
+            });
+
+            // Staff & ATM Guard Salary on every 15th day of month
+            if (newDayOfMonth === 15) {
+                const staffSal = state.staff.filter((s) => !s.removed).reduce((sum, s) => sum + s.salary, 0);
+                const guardSal = state.atms.reduce((sum, a) => sum + a.guardSalary, 0);
+                addLedgerEntry(state, 'Monthly Staff & Guard Salary', staffSal + guardSal, 'out', 'ব্যাংক স্টাফ ও ATM দারোয়ানদের মাসিক বেতন', 'Monthly Staff & ATM Guard Salaries');
+            }
+
+            // Progress technical errors
+            if (state.portalTechError) {
+                if (state.portalTechError.expertAssigned) {
+                    state.portalTechError.daysLeft -= 1;
+                    if (state.portalTechError.daysLeft <= 0) {
+                        state.portalTechError = null;
+                        pushMessage('আইটি এক্সপার্ট টিম', 'IT Expert Team', 'ওয়েব পোর্টালের টেকনিক্যাল এরর ১ দিন পর সম্পূর্ণ সমাধান হয়েছে!', 'Web portal technical error resolved after 1 day!');
+                    }
+                } else {
+                    recordInspectionMistake('ওয়েব পোর্টালের টেকনিক্যাল এরর সমাধানে এক্সপার্ট নিয়োগ দেওয়া হয়নি', 'Failed to assign expert for web portal technical error', 20000);
+                }
+            }
+            if (state.mfsTechError) {
+                if (state.mfsTechError.expertAssigned) {
+                    state.mfsTechError.daysLeft -= 1;
+                    if (state.mfsTechError.daysLeft <= 0) {
+                        state.mfsTechError = null;
+                        pushMessage('MFS ইঞ্জিনিয়ারিং টিম', 'MFS Engineering', 'MFS সফটওয়্যারের টেকনিক্যাল এরর ১ দিন পর সম্পূর্ণ সমাধান হয়েছে!', 'MFS software technical error resolved after 1 day!');
+                    }
+                } else {
+                    recordInspectionMistake('MFS সফটওয়্যারের টেকনিক্যাল এরর সমাধানে এক্সপার্ট নিয়োগ দেওয়া হয়নি', 'Failed to assign expert for MFS technical error', 20000);
+                }
+            }
+
+            if (!state.portalTechError && Math.random() < 0.22) {
+                state.portalTechError = {
+                    code: 'ERR-WEB-' + Math.floor(Math.random() * 900 + 100),
+                    descBn: 'ওয়েব পোর্টাল পেমেন্ট গেটওয়ে ও সেশন সিঙ্ক এরর',
+                    descEn: 'Web portal payment gateway & session sync error',
+                    expertAssigned: false,
+                    daysLeft: 1
+                };
+            }
+            if (!state.mfsTechError && Math.random() < 0.24) {
+                state.mfsTechError = {
+                    code: 'ERR-MFS-' + Math.floor(Math.random() * 900 + 100),
+                    descBn: 'MFS অ্যাপ API ও QR ট্রানজেকশন এরর',
+                    descEn: 'MFS App API & QR transaction technical error',
+                    expertAssigned: false,
+                    daysLeft: 1
+                };
+            }
+
+            (state.accountSecurityCases || []).forEach((sec) => {
+                if (sec.step === 'reported' && state.day > sec.deadlineDay) {
+                    recordInspectionMistake(`হ্যাক/সমস্যাগ্রস্ত অ্যাকাউন্ট (${sec.accountId}) দ্রুত ক্লোজ ও আইনি সহায়তা দেওয়া হয়নি`, `Delayed freeze & legal aid for compromised account ${sec.accountId}`, 20000);
+                    sec.deadlineDay = state.day + 1;
+                }
+            });
+
+            generateDailyTraffic();
+            saveGameState();
+            renderAll();
+            showToast(t(`দিন ${state.day} শুরু হয়েছে!`, `Day ${state.day} has started!`), 'info');
+        }
+
+        function generateDailyTraffic() {
+            const weekend = isWeekendHoliday(state.day);
+            const loanKeys = Object.keys(LOAN_CRITERIA);
+
+            if (!weekend) {
+                const types = ['open_account', 'deposit', 'withdraw_cash', 'withdraw_cheque', 'loan', 'credit_card'];
+                const count = 2 + Math.floor(Math.random() * 3);
+                for (let i = 0; i < count; i++) {
+                    const rType = types[Math.floor(Math.random() * types.length)];
+                    const useExisting = state.accounts.length > 0 && Math.random() < 0.65;
+                    const existingAcc = useExisting ? state.accounts[Math.floor(Math.random() * state.accounts.length)] : null;
+                    const pair = existingAcc
+                        ? { bn: existingAcc.customerNameBn, en: existingAcc.customerNameEn }
+                        : generateCustomerPair(state);
+                    const fakeAccId = !existingAcc && rType !== 'open_account' ? 'AC-' + Math.floor(7000 + Math.random() * 2900) : null;
+                    const lType = loanKeys[Math.floor(Math.random() * loanKeys.length)];
+                    const persona = getRandomPersona();
+
+                    state.counterRequests.push({
+                        id: 'REQ-' + state.day + '-' + Math.floor(Math.random() * 900 + 100),
+                        type: rType,
+                        loanType: lType,
+                        claimedAccountId: existingAcc ? existingAcc.id : fakeAccId,
+                        customerNameBn: pair.bn,
+                        customerNameEn: pair.en,
+                        nidSubmitted: existingAcc ? existingAcc.nid : 'NID-' + Math.floor(1000000 + Math.random() * 8999999),
+                        chequeLeafNo: rType === 'withdraw_cheque' ? 'CHQ-' + Math.floor(10000 + Math.random() * 89999) : null,
+                        signatureMatch: Math.random() > 0.2,
+                        personaBn: persona.bn,
+                        personaEn: persona.en,
+                        amount: (10 + Math.floor(Math.random() * 140)) * 1000,
+                        creditScore: 580 + Math.floor(Math.random() * 240),
+                        kyc: Math.random() > 0.18,
+                        face: Math.random() > 0.18,
+                        docValid: Math.random() > 0.25,
+                        processDays: rType === 'open_account' || rType === 'loan' ? 3 : 0,
+                        createdDay: state.day,
+                        status: 'pending'
+                    });
+                }
+
+                // New Chequebook / ATM Card manual verification requests (some with valid account, some without!)
+                if (Math.random() < 0.65) {
+                    const hasAcc = state.accounts.length > 0 && Math.random() < 0.6;
+                    const acc = hasAcc ? state.accounts[Math.floor(Math.random() * state.accounts.length)] : null;
+                    const pair = acc ? { bn: acc.customerNameBn, en: acc.customerNameEn } : generateCustomerPair(state);
+                    state.chequebooks.push({
+                        id: 'CHQ-' + state.day + '-' + Math.floor(Math.random() * 90 + 10),
+                        claimedAccountId: acc ? acc.id : 'AC-' + Math.floor(8000 + Math.random() * 1900),
+                        customerNameBn: pair.bn,
+                        customerNameEn: pair.en,
+                        nidSubmitted: acc ? acc.nid : 'NID-' + Math.floor(1000000 + Math.random() * 8999999),
+                        kycVerified: Math.random() > 0.15,
+                        feePaid: true,
+                        deliveryDaysLeft: 3,
+                        status: 'pending_verify'
+                    });
+                }
+                if (Math.random() < 0.6) {
+                    const hasAcc = state.accounts.length > 0 && Math.random() < 0.6;
+                    const acc = hasAcc ? state.accounts[Math.floor(Math.random() * state.accounts.length)] : null;
+                    const pair = acc ? { bn: acc.customerNameBn, en: acc.customerNameEn } : generateCustomerPair(state);
+                    state.atmCards.push({
+                        id: 'CARD-' + state.day + '-' + Math.floor(Math.random() * 90 + 10),
+                        claimedAccountId: acc ? acc.id : 'AC-' + Math.floor(8000 + Math.random() * 1900),
+                        customerNameBn: pair.bn,
+                        customerNameEn: pair.en,
+                        nidSubmitted: acc ? acc.nid : 'NID-' + Math.floor(1000000 + Math.random() * 8999999),
+                        kycVerified: Math.random() > 0.15,
+                        activeHoursLeft: 24,
+                        status: 'pending_verify'
+                    });
+                }
+            }
+
+            // Online MFS & Utility bills run 7 days a week
+            const mfsTypes = ['cash_in', 'cash_out', 'send_money', 'kyc_signup'];
+            const mType = mfsTypes[Math.floor(Math.random() * mfsTypes.length)];
+            const acc = state.accounts.length > 0 ? state.accounts[Math.floor(Math.random() * state.accounts.length)] : null;
+            const mPair = acc ? { bn: acc.customerNameBn, en: acc.customerNameEn } : generateCustomerPair(state);
+            state.mfsRequests.push({
+                id: 'MFS-' + state.day + '-' + Math.floor(Math.random() * 900 + 100),
+                type: mType,
+                accountId: acc ? acc.id : null,
+                customerNameBn: mPair.bn,
+                customerNameEn: mPair.en,
+                amount: (3 + Math.floor(Math.random() * 35)) * 1000,
+                kyc: Math.random() > 0.15,
+                face: Math.random() > 0.15,
+                status: 'pending'
+            });
+
+            const billCats = [
+                { bn: 'বিদ্যুৎ বিল (DESCO/BPDB)', en: 'Electricity Bill (DESCO/BPDB)' },
+                { bn: 'গ্যাস বিল (Titas)', en: 'Gas Bill (Titas)' },
+                { bn: 'পানি বিল (WASA)', en: 'Water Bill (WASA)' },
+                { bn: 'আয়কর ও ভ্যাট ট্যাক্স', en: 'Income Tax & VAT' }
+            ];
+            const bCat = billCats[Math.floor(Math.random() * billCats.length)];
+            state.utilityBills.push({
+                id: 'BILL-' + state.day + '-' + Math.floor(Math.random() * 900 + 100),
+                billTypeBn: bCat.bn,
+                billTypeEn: bCat.en,
+                customerNameBn: mPair.bn,
+                customerNameEn: mPair.en,
+                meterNo: 'MTR-' + Math.floor(10000 + Math.random() * 89999),
+                accountId: acc ? acc.id : null,
+                amount: (1 + Math.floor(Math.random() * 12)) * 1000,
+                docOk: Math.random() > 0.2,
+                status: 'pending'
+            });
+
+            // Detailed Irregularity / Crime generation
+            if (Math.random() < 0.4 && acc) {
+                const crimeTemplates = [
+                    {
+                        kind: 'cheque_dishonor',
+                        penalCodeBn: 'নেগোশিয়েবল ইনস্ট্রুমেন্টস অ্যাক্ট ধারা ১৩৮ (চেক ডিজঅনার)',
+                        penalCodeEn: 'Negotiable Instruments Act Sec 138 (Cheque Dishonor)',
+                        evidenceBn: 'ক্লিয়ারিং হাউসে উপস্থাপিত চেকে পর্যাপ্ত ব্যালেন্স না থাকায় ফেরত এসেছে।',
+                        evidenceEn: 'Presented cheque bounced at clearing house due to insufficient funds.',
+                        policeStationBn: 'গুলশান মডেল থানা (জিডি নং #৭১৮)',
+                        policeStationEn: 'Gulshan Model Police Station (GD #718)',
+                        interrogationNoteBn: 'গ্রাহক তহবিল ঘাটতির কোনো গ্রহণযোগ্য ব্যাংক গ্যারান্টি বা ব্যাখ্যা দিতে পারেননি।',
+                        interrogationNoteEn: 'Client failed to provide any acceptable bank guarantee or explanation for shortfall.'
+                    },
+                    {
+                        kind: 'money_laundering',
+                        penalCodeBn: 'মানি লন্ডারিং প্রতিরোধ আইন ২০১২ (অবৈধ অর্থ স্থানান্তর)',
+                        penalCodeEn: 'Money Laundering Prevention Act 2012 (Illicit Fund Layering)',
+                        evidenceBn: 'অস্বাভাবিক উচ্চ অঙ্কের নগদ জমা ও একাধিক শেল অ্যাকাউন্টে দ্রুত স্থানান্তর শনাক্ত।',
+                        evidenceEn: 'Unusually large cash structuring and rapid transfers to shell accounts detected.',
+                        policeStationBn: 'সিআইডি ফাইন্যান্সিয়াল ক্রাইম ইউনিট (রেফ #AML-204)',
+                        policeStationEn: 'CID Financial Crime Unit (Ref #AML-204)',
+                        interrogationNoteBn: 'তহবিলের বৈধ উৎস বা ইনভয়েস দেখাতে ব্যর্থ হয়েছেন।',
+                        interrogationNoteEn: 'Failed to produce legitimate source of funds or trade invoices.'
+                    },
+                    {
+                        kind: 'app_irregularity',
+                        penalCodeBn: 'ডিজিটাল নিরাপত্তা ও পেমেন্ট সিস্টেম বিধিমালা (অ্যাপ জালিয়াতি)',
+                        penalCodeEn: 'Digital Security & Payment Systems Regulation (App Fraud)',
+                        evidenceBn: 'একই ডিভাইস থেকে একাধিক ভুয়া মার্চেন্ট রিফান্ড ক্লেইম ও API ম্যানিপুলেশন চেষ্টা।',
+                        evidenceEn: 'Multiple fake merchant refund claims and API manipulation attempts from one device.',
+                        policeStationBn: 'ডিএমপি সাইবার ক্রাইম ইনভেস্টিগেশন ডিভিশন',
+                        policeStationEn: 'DMP Cyber Crime Investigation Division',
+                        interrogationNoteBn: 'সন্দেহজনক লেনদেনের সপক্ষে কোনো বৈধ প্রমাণপত্র দাখিল করেননি।',
+                        interrogationNoteEn: 'Submitted no valid proof justifying the suspicious app transactions.'
+                    }
+                ];
+                const ct = crimeTemplates[Math.floor(Math.random() * crimeTemplates.length)];
+                state.irregularities.push({
+                    id: 'IRR-' + state.day + '-' + Math.floor(Math.random() * 90 + 10),
+                    kind: ct.kind,
+                    accountId: acc.id,
+                    customerNameBn: acc.customerNameBn,
+                    customerNameEn: acc.customerNameEn,
+                    amount: (45 + Math.floor(Math.random() * 200)) * 1000,
+                    penalCodeBn: ct.penalCodeBn,
+                    penalCodeEn: ct.penalCodeEn,
+                    evidenceBn: ct.evidenceBn,
+                    evidenceEn: ct.evidenceEn,
+                    policeStationBn: ct.policeStationBn,
+                    policeStationEn: ct.policeStationEn,
+                    interrogationNoteBn: ct.interrogationNoteBn,
+                    interrogationNoteEn: ct.interrogationNoteEn,
+                    interrogated: false,
+                    validExcuse: false,
+                    accountClosed: false,
+                    closeDeadlineDay: state.day + 2,
+                    caseOptionUntilDay: state.day + 9,
+                    caseFiled: false,
+                    resolved: false
+                });
+            }
+
+            // Contextual Phone/Email Customer Service Queries
+            const inquiryTemplates = [
+                {
+                    channel: 'Phone',
+                    senderBn: 'ফোন কাস্টমার কেয়ার (Phone)',
+                    senderEn: 'Phone Call Center (Phone)',
+                    textBn: 'প্রশ্ন: মাইক্রোফাইন্যান্স (ক্ষুদ্রঋণ) পেতে ন্যূনতম কত ব্যালেন্স ও জামিনদার প্রয়োজন?',
+                    textEn: 'Query: What minimum balance & guarantors are required for Microfinance loan?',
+                    replyOptions: [
+                        { id: 'r1', bn: 'ন্যূনতম ৳৫,০০০ ব্যালেন্স, ৫৯০+ স্কোর, উদ্যোক্তা সনদ ও ২ জন স্থানীয় জামিনদার প্রয়োজন।', en: 'Min BDT 5,000 balance, 590+ score, micro-enterprise proof & 2 local guarantors.', correct: true },
+                        { id: 'r2', bn: 'মাইক্রোফাইন্যান্সের জন্য ৳২,০০,০০০ ব্যালেন্স ও পাসপোর্ট বাধ্যতামূলক।', en: 'BDT 200,000 balance and passport required for microfinance.', correct: false }
+                    ]
+                },
+                {
+                    channel: 'Email',
+                    senderBn: 'ইমেইল সাপোর্ট (Email)',
+                    senderEn: 'Email Support (Email)',
+                    textBn: 'প্রশ্ন: ক্রেডিট কার্ডের বিল পরপর মিস করলে ব্যাংকের নিয়ম কী?',
+                    textEn: 'Query: What happens if credit card bills are missed consecutively?',
+                    replyOptions: [
+                        { id: 'r1', bn: 'বকেয়া বিলে ৩% মাসিক সুদ যুক্ত হয় এবং পরপর মিস হলে তা সাধারণ EMI লোনে রূপান্তরিত হয়।', en: '3% monthly interest applies and consecutive missed bills convert into a standard EMI loan.', correct: true },
+                        { id: 'r2', bn: 'বিল মিস করলে সম্পূর্ণ বিল মওকুফ করে দেওয়া হয়।', en: 'Missed bills are completely waived off.', correct: false }
+                    ]
+                },
+                {
+                    channel: 'Phone',
+                    senderBn: 'ফোন জরুরি কল (Phone)',
+                    senderEn: 'Phone Emergency Desk (Phone)',
+                    textBn: 'জরুরি: আমার ফোনে ওটিপি এসে অ্যাকাউন্ট হ্যাক হয়েছে! এখনই অ্যাকাউন্ট বন্ধ ও আইনি সহায়তা চাই।',
+                    textEn: 'Urgent: My account was hacked via OTP! Please freeze my account and provide legal aid.',
+                    isHackReport: true,
+                    replyOptions: [
+                        { id: 'r1', bn: 'আপনার অ্যাকাউন্ট তাৎক্ষণিক ফ্রিজ/ক্লোজ করা হচ্ছে ও আইনি সহায়তা চালু হচ্ছে; সমাধান হলে আবার সচল হবে।', en: 'Your account is being frozen/closed immediately with legal aid; it will reactivate once resolved.', correct: true },
+                        { id: 'r2', bn: 'আগামী মাসে এসে আবেদন করবেন, এখন কিছু করা যাবে না।', en: 'Come next month, nothing can be done now.', correct: false }
+                    ]
+                }
+            ];
+
+            if (Math.random() < 0.7) {
+                const tpl = inquiryTemplates[Math.floor(Math.random() * inquiryTemplates.length)];
+                const targetAcc = state.accounts.find((a) => a.status === 'active') || null;
+                const callerPair = targetAcc ? { bn: targetAcc.customerNameBn, en: targetAcc.customerNameEn } : generateCustomerPair(state);
+                state.messages.unshift({
+                    id: 'MSG-' + state.day + '-' + Math.floor(Math.random() * 900 + 100),
+                    day: state.day,
+                    channel: tpl.channel,
+                    senderBn: tpl.senderBn,
+                    senderEn: tpl.senderEn,
+                    customerNameBn: callerPair.bn,
+                    customerNameEn: callerPair.en,
+                    textBn: `${callerPair.bn} — ${tpl.textBn}`,
+                    textEn: `${callerPair.en} — ${tpl.textEn}`,
+                    replyOptions: tpl.replyOptions,
+                    replied: false,
+                    unread: true
+                });
+
+                if (tpl.isHackReport && targetAcc) {
+                    state.accountSecurityCases.push({
+                        id: 'SEC-' + (100 + state.accountSecurityCases.length + 1),
+                        accountId: targetAcc.id,
+                        customerNameBn: targetAcc.customerNameBn,
+                        customerNameEn: targetAcc.customerNameEn,
+                        channel: tpl.channel,
+                        issueBn: 'ফোন/ইমেইলে রিপোর্টকৃত অ্যাকাউন্ট হ্যাক ও নিরাপত্তা ঝুঁকি',
+                        issueEn: 'Account hack & security compromise reported via Phone/Email',
+                        step: 'reported',
+                        deadlineDay: state.day + 2
+                    });
+                }
+            }
+        }
+
+        // ==========================================
+        // ACTION HANDLERS
+        // ==========================================
+        function approveCounterRequest(reqId) {
+            if (isWeekendHoliday(state.day)) {
+                showToast(t('শুক্র ও শনিবার অফিশিয়াল ব্রাঞ্চ বন্ধ! শুধু অনলাইন ও ATM চালু।', 'Branch closed on Fri/Sat! Only Online & ATM active.'), 'error');
+                return;
+            }
+            const req = state.counterRequests.find((r) => r.id === reqId);
+            if (!req || req.status !== 'pending') return;
+            if (!spendAp(1)) return;
+
+            const acc = findActiveAccountForClaim(req.claimedAccountId, req.customerNameBn, req.customerNameEn);
+
+            if (req.type === 'open_account') {
+                if (!req.kyc || !req.face) {
+                    recordInspectionMistake(`KYC/Face অসম্পূর্ণ থাকা সত্ত্বেও ${getName(req)} এর অ্যাকাউন্ট অনুমোদন করা হয়েছে`, `Approved account for ${getName(req)} without KYC/Face`, 15000);
+                    return;
+                }
+                req.status = 'processing';
+                req.processDays = 3;
+                showToast(t('অ্যাকাউন্ট আবেদন অনুমোদিত — ৩ দিন পর সক্রিয় হবে!', 'Account approved — activates in 3 days!'), 'success');
+            } else if (req.type === 'deposit') {
+                if (!acc || acc.status !== 'active') {
+                    recordInspectionMistake(`সক্রিয় অ্যাকাউন্ট ছাড়াই ডিপোজিট অনুমোদন করা হয়েছে`, `Approved deposit without active account`, 15000);
+                    return;
+                }
+                acc.balance += req.amount;
+                req.status = 'completed';
+                addLedgerEntry(state, 'Same-Day Deposit', req.amount, 'in', `${acc.customerNameBn} (${acc.id}) দিনের দিন ডিপোজিট`, `${acc.customerNameEn} (${acc.id}) Same-Day Deposit`);
+                showToast(t(`দিনের দিনেই ${formatMoney(req.amount)} ডিপোজিট সম্পন্ন!`, `Same-day deposit of ${formatMoney(req.amount)} completed!`), 'success');
+            } else if (req.type === 'withdraw_cash' || req.type === 'withdraw_cheque') {
+                if (!acc || acc.status !== 'active' || acc.balance < req.amount) {
+                    recordInspectionMistake(`সক্রিয় অ্যাকাউন্ট না থাকা বা অপর্যাপ্ত ব্যালেন্সে উত্তোলন অনুমোদন করা হয়েছে`, `Approved withdrawal without active account or sufficient balance`, 20000);
+                    return;
+                }
+                if (req.type === 'withdraw_cheque' && (!acc.hasChequebook || req.signatureMatch === false)) {
+                    recordInspectionMistake(`চেকবই ইস্যু না থাকা বা স্বাক্ষর অমিল থাকা সত্ত্বেও চেক উত্তোলন অনুমোদন করা হয়েছে`, `Approved cheque withdrawal without issued chequebook or signature match`, 20000);
+                    return;
+                }
+                acc.balance -= req.amount;
+                req.status = 'completed';
+                addLedgerEntry(state, 'Same-Day Withdrawal', req.amount, 'out', `${acc.customerNameBn} (${acc.id}) দিনের দিন উত্তোলন`, `${acc.customerNameEn} (${acc.id}) Same-Day Withdrawal`);
+                showToast(t(`দিনের দিনেই ${formatMoney(req.amount)} উত্তোলন সম্পন্ন!`, `Same-day withdrawal of ${formatMoney(req.amount)} completed!`), 'success');
+            } else if (req.type === 'loan') {
+                const crit = LOAN_CRITERIA[req.loanType] || LOAN_CRITERIA.education;
+                if (!acc || acc.status !== 'active' || acc.balance < crit.minBalance || (req.creditScore || acc.creditScore) < crit.minCreditScore || req.docValid === false) {
+                    recordInspectionMistake(`${crit.bn} এর শর্ত পূরণ না হওয়া সত্ত্বেও লোন অনুমোদন করা হয়েছে`, `Approved ${crit.en} without meeting criteria`, 20000);
+                    return;
+                }
+                req.claimedAccountId = acc.id;
+                req.status = 'processing';
+                req.processDays = 3;
+                showToast(t(`${crit.bn} অনুমোদিত — ৩ দিন পর বিতরণ হবে!`, `${crit.en} approved — disburses in 3 days!`), 'success');
+            } else if (req.type === 'credit_card') {
+                if (!acc || acc.status !== 'active' || acc.balance < 50000 || (req.creditScore || acc.creditScore) < 720) {
+                    recordInspectionMistake(`ক্রেডিট কার্ড ক্রাইটেরিয়া (৳৫০,০০০ ব্যালেন্স ও ৭২০+ স্কোর) ছাড়াই কার্ড অনুমোদন`, `Approved Credit Card without criteria`, 20000);
+                    return;
+                }
+                req.status = 'completed';
+                state.creditCards.push({
+                    id: 'CC-' + (900 + state.creditCards.length + 1),
+                    accountId: acc.id,
+                    customerNameBn: acc.customerNameBn,
+                    customerNameEn: acc.customerNameEn,
+                    limit: req.amount,
+                    dueAmount: 0,
+                    missedMonths: 0,
+                    status: 'active'
+                });
+                addLedgerEntry(state, 'Credit Card Issuance Fee', 3000, 'in', `${acc.customerNameBn} ক্রেডিট কার্ড ইস্যু`, `${acc.customerNameEn} Credit Card Issued`);
+                showToast(t('ক্রেডিট কার্ড অনুমোদিত ও ইস্যু করা হয়েছে!', 'Credit Card approved & issued!'), 'success');
+            }
+
+            saveGameState();
+            renderAll();
+        }
+
+        function rejectOrSuggestCounterRequest(reqId, mode) {
+            const req = state.counterRequests.find((r) => r.id === reqId);
+            if (!req || req.status !== 'pending') return;
+
+            const acc = findActiveAccountForClaim(req.claimedAccountId, req.customerNameBn, req.customerNameEn);
+            const crit = req.type === 'loan' ? (LOAN_CRITERIA[req.loanType] || LOAN_CRITERIA.education) : null;
+            let expectedIssue = 'none';
+            if (!acc && req.type !== 'open_account') {
+                expectedIssue = 'FLAG-NO-ACC';
+            } else if (req.type === 'withdraw_cheque' && (!acc.hasChequebook || req.signatureMatch === false)) {
+                expectedIssue = 'FLAG-KYC';
+            } else if (!req.kyc || !req.face || req.docValid === false) {
+                expectedIssue = 'FLAG-KYC';
+            } else if (crit && (acc.balance < crit.minBalance || (req.creditScore || acc.creditScore) < crit.minCreditScore)) {
+                expectedIssue = 'FLAG-CRITERIA';
+            } else if (req.type === 'credit_card' && (!acc || acc.balance < 50000 || (req.creditScore || acc.creditScore) < 720)) {
+                expectedIssue = 'FLAG-CRITERIA';
+            }
+
+            const presetSuggestions = [
+                { value: 'FLAG-KYC', bn: 'KYC / Face ভেরিফিকেশন, চেকবই বা আসল ডকুমেন্ট জমা দিয়ে পুনরায় আবেদন করুন।', en: 'Complete KYC/Face verification, chequebook check, and submit valid documents.' },
+                { value: 'FLAG-CRITERIA', bn: 'নির্বাচিত ক্যাটাগরির ন্যূনতম ব্যালেন্স ও ক্রেডিট স্কোর ক্রাইটেরিয়া পূরণ করুন।', en: 'Meet the minimum balance and credit score criteria for this category.' },
+                { value: 'FLAG-NO-ACC', bn: 'আগে ব্যাংকে একটি সক্রিয় অ্যাকাউন্ট ওপেন করুন, তারপর এই সেবার আবেদন করুন।', en: 'Open an active bank account first before applying for this service.' },
+                { value: 'FLAG-RISK', bn: 'অনিয়মিত লেনদেনের ব্যাখ্যা ও আয়ের উৎস প্রমাণপত্র দাখিল করুন।', en: 'Provide explanation for irregular transactions and proof of income.' }
+            ];
+
+            openModal(
+                mode === 'reject'
+                    ? t('বাতিল করার কারণ ও বাধ্যতামূলক ফ্ল্যাগ', 'Reject Request (Flag Required)')
+                    : t('ক্রাইটেরিয়া অনুযায়ী সাজেশন ও ফ্ল্যাগ', 'Criteria-Based Suggestion & Flag'),
+                `
+                <p class="text-xs text-amber-300">${t('সঠিক ক্রাইটেরিয়া অনুযায়ী ফ্ল্যাগ ও সাজেশন দিলে রেপুটেশন বাড়বে; ভুল সাজেশনে পেনাল্টি হবে।', 'Accurate criteria-based flag & suggestion boosts reputation; wrong suggestion incurs penalty.')}</p>
+                <label class="block text-xs text-slate-400 mt-2">${t('ফ্ল্যাগ নির্বাচন করুন', 'Select Flag')}</label>
+                <select id="modalFlagSelect" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-xs text-white">
+                    <option value="FLAG-KYC">FLAG-KYC (${t('ভেরিফিকেশন/চেক/ডকুমেন্ট যাচাই', 'Verification/Cheque/Doc Check')})</option>
+                    <option value="FLAG-CRITERIA">FLAG-CRITERIA (${t('লোনের/কার্ডের শর্ত পূরণ হয়নি', 'Loan/Card Criteria Unmet')})</option>
+                    <option value="FLAG-NO-ACC">FLAG-NO-ACC (${t('সক্রিয় অ্যাকাউন্ট অনুপস্থিত', 'No Active Account Found')})</option>
+                    <option value="FLAG-RISK">FLAG-RISK (${t('ঝুঁকিপূর্ণ/অনিয়মিত লেনদেন', 'Risky/Irregular Transaction')})</option>
+                </select>
+                <label class="block text-xs text-slate-400 mt-2">${t('ক্লায়েন্টের জন্য সাজেশন নির্বাচন/লিখুন', 'Select or Write Suggestion for Client')}</label>
+                <select id="modalPresetSuggestion" onchange="document.getElementById('modalFlagNote').value = this.value" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-xs text-cyan-200 mb-2">
+                    <option value="">${t('-- ক্রাইটেরিয়া সাজেশন টেমপ্লেট বাছাই করুন --', '-- Choose Criteria Suggestion Template --')}</option>
+                    ${presetSuggestions.map((p) => `<option value="${escapeHtml(isBn() ? p.bn : p.en)}">${escapeHtml(isBn() ? p.bn : p.en)}</option>`).join('')}
+                </select>
+                <input id="modalFlagNote" type="text" placeholder="${t('ক্লায়েন্টকে করণীয় সাজেশন লিখুন...', 'Write actionable suggestion for client...')}" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-xs text-white" />
+                `,
+                [
+                    { label: t('বাতিল', 'Cancel'), cls: 'bg-slate-800 text-slate-300', onClick: closeModal },
+                    {
+                        label: t('ফ্ল্যাগ ও সাজেশন পাঠান', 'Submit Flag & Suggestion'),
+                        cls: 'bg-amber-500 text-slate-950 font-bold',
+                        onClick: () => {
+                            const flag = document.getElementById('modalFlagSelect')?.value || 'FLAG-KYC';
+                            const note = (document.getElementById('modalFlagNote')?.value || '').trim();
+                            if (!note) {
+                                showToast(t('ফ্ল্যাগের সাথে সাজেশন/মন্তব্য লেখা বাধ্যতামূলক!', 'Suggestion note with flag is mandatory!'), 'error');
+                                return;
+                            }
+                            if (!spendAp(1)) return;
+
+                            if (expectedIssue === 'none') {
+                                recordInspectionMistake(
+                                    `সব ক্রাইটেরিয়া ঠিক থাকা সত্ত্বেও ${getName(req)} এর আবেদন ফ্ল্যাগ/বাতিল করা হয়েছে`,
+                                    `Flagged/rejected valid request of ${getName(req)} without cause`,
+                                    15000
+                                );
+                            } else if (expectedIssue !== flag) {
+                                recordInspectionMistake(
+                                    `ভুল ফ্ল্যাগ (${flag}) নির্বাচন—প্রকৃত সমস্যা ছিল ${expectedIssue}`,
+                                    `Wrong flag (${flag}) selected—actual issue was ${expectedIssue}`,
+                                    10000
+                                );
+                            } else {
+                                state.reputation = Math.min(100, state.reputation + 2);
+                                showToast(t(`সঠিক ক্রাইটেরিয়া সাজেশন (${flag}) পাঠানো হয়েছে (+২ রেপুটেশন)!`, `Accurate suggestion (${flag}) sent (+2 Rep)!`), 'success');
+                            }
+
+                            req.flag = flag;
+                            req.flagNote = note;
+                            if (mode === 'reject') {
+                                req.status = 'rejected';
+                            } else {
+                                req.suggested = true;
+                                req.status = 'suggested_hold';
+                            }
+                            pushMessage(
+                                'ক্লায়েন্ট সাজেশন ও ফ্ল্যাগ',
+                                'Client Suggestion & Flag',
+                                `[${flag}] ${req.customerNameBn} (${req.id}): ${note}`,
+                                `[${flag}] ${req.customerNameEn} (${req.id}): ${note}`
+                            );
+                            saveGameState();
+                            closeModal();
+                            renderAll();
+                        }
+                    }
+                ]
+            );
+        }
+
+        function closeCustomerAccountVoluntary(accId) {
+            if (!spendAp(1)) return;
+            const acc = state.accounts.find((a) => a.id === accId);
+            if (!acc || acc.status !== 'active') return;
+            const payout = acc.balance;
+            acc.balance = 0;
+            acc.status = 'closed_voluntary';
+            addLedgerEntry(state, 'Voluntary Account Closure', payout, 'out', `${acc.customerNameBn} (${acc.id}) সঞ্চয় হিসাব বুঝিয়ে দেওয়া হয়েছে`, `${acc.customerNameEn} (${acc.id}) Savings Settled on Closure`);
+            showToast(t(`${getName(acc)} এর সঞ্চয় ${formatMoney(payout)} বুঝিয়ে দিয়ে অ্যাকাউন্ট ক্লোজ করা হয়েছে!`, `Settled ${formatMoney(payout)} and closed ${getName(acc)}'s account!`), 'success');
+            saveGameState();
+            renderAll();
+        }
+
+        function handleLoanAction(loanId, action) {
+            if (!spendAp(1)) return;
+            const ln = state.loans.find((l) => l.id === loanId);
+            if (!ln) return;
+            if (action === 'sms3') {
+                ln.smsSentAt3 = true;
+                const cooperates = Math.random() < 0.65;
+                if (cooperates) {
+                    ln.missedEmis = 0;
+                    addLedgerEntry(state, 'Overdue EMI Recovered', ln.emiAmount, 'in', `${ln.customerNameBn} বার্তার পর কিস্তি পরিশোধ করেছেন`, `${ln.customerNameEn} resumed EMI after SMS`);
+                    showToast(t('গ্রাহক বার্তায় সাড়া দিয়ে কিস্তি দেওয়া শুরু করেছেন!', 'Client responded to SMS and resumed EMI!'), 'success');
+                } else {
+                    showToast(t('গ্রাহক কিস্তি কমানোর নেগোসিয়েশন অনুরোধ পাঠিয়েছেন।', 'Client requested EMI restructuring negotiation.'), 'info');
+                }
+            } else if (action === 'court6') {
+                ln.courtNoticedAt6 = true;
+                ln.policeFiled = true;
+                ln.status = 'legal';
+                state.courtCases.push({
+                    id: 'CASE-LN-' + (state.courtCases.length + 101),
+                    caseType: 'loan_default',
+                    titleBn: `লোন ডিফল্ট ও থানা মামলা (${ln.customerNameBn})`,
+                    titleEn: `Loan Default & Police Case (${ln.customerNameEn})`,
+                    claimAmount: ln.emiAmount * Math.max(1, ln.remainingEmis),
+                    daysRemaining: 4,
+                    status: 'ongoing',
+                    policeReported: true
+                });
+                showToast(t('কোর্ট নোটিশ ও থানায় অভিযোগ দায়ের সম্পন্ন — মামলা চলমান!', 'Court notice & police complaint filed — case ongoing!'), 'success');
+            }
+            saveGameState();
+            renderAll();
+        }
+
+        function handleAtmAction(atmId, action) {
+            const atm = state.atms.find((a) => a.id === atmId);
+            if (!atm) return;
+            if (!spendAp(1)) return;
+
+            if (action === 'refill') {
+                const need = atm.maxCash - atm.cash;
+                if (need <= 0) return;
+                if (state.capital < need) {
+                    showToast(t('ATM রিফিল করার মতো পর্যাপ্ত মূলধন নেই!', 'Insufficient capital to refill ATM!'), 'error');
+                    return;
+                }
+                const dayMod = state.day % 3;
+                if (dayMod !== atm.cashScheduleMod) {
+                    recordInspectionMistake(`${atm.nameBn} এর নির্ধারিত রিফিল দিনের বাইরে টাকা পাঠানোয় পেনাল্টি হয়েছে`, `Off-schedule ATM cash refill penalty at ${atm.nameEn}`, 10000);
+                }
+                atm.cash = atm.maxCash;
+                atm.cashRequested = false;
+                addLedgerEntry(state, 'ATM Cash Refill', need, 'out', `${atm.nameBn} এ টাকা পাঠানো ও রিফিল`, `Cash Refill at ${atm.nameEn}`);
+                showToast(t(`${atm.nameBn} এ ${formatMoney(need)} পাঠানো হয়েছে!`, `Sent ${formatMoney(need)} to ${atm.nameEn}!`), 'success');
+            } else if (action === 'sw_update') {
+                const dayMod = state.day % 5;
+                if (dayMod !== atm.swScheduleMod) {
+                    recordInspectionMistake(`${atm.nameBn} এর নির্ধারিত সফটওয়্যার আপডেট দিনের বাইরে আপডেট করায় পেনাল্টি হয়েছে`, `Off-schedule ATM software update penalty at ${atm.nameEn}`, 10000);
+                }
+                atm.swVersion = Number((atm.swVersion + 0.1).toFixed(1));
+                atm.maintHoursLeft = 6;
+                addLedgerEntry(state, 'ATM Software Update', 12000, 'out', `${atm.nameBn} ৬ ঘণ্টার সফটওয়্যার আপডেট`, `6h Software Update at ${atm.nameEn}`);
+                showToast(t(`${atm.nameBn} সফটওয়্যার আপডেট শুরু (৬ ঘণ্টা রক্ষণাবেক্ষণ চলবে)!`, `${atm.nameEn} software update started (6h maintenance)!`), 'success');
+            }
+            saveGameState();
+            renderAll();
+        }
+
+        function upgradeAddAtmBooth() {
+            const cost = 350000;
+            if (state.capital < cost) {
+                showToast(t('নতুন ATM বুথ স্থাপনের জন্য পর্যাপ্ত মূলধন নেই!', 'Insufficient capital for new ATM booth!'), 'error');
+                return;
+            }
+            if (!spendAp(1)) return;
+            const num = state.atms.length + 1;
+            state.atms.push({
+                id: 'ATM-' + num,
+                nameBn: `নতুন শাখা বুথ #${num}`,
+                nameEn: `New Branch Booth #${num}`,
+                cash: 400000,
+                maxCash: 600000,
+                swVersion: 1.0,
+                maintHoursLeft: 0,
+                cashRequested: false,
+                swScheduleMod: num % 5,
+                cashScheduleMod: num % 3,
+                guardSalary: 14000
+            });
+            addLedgerEntry(state, 'New ATM Booth Expansion', cost, 'out', `নতুন ATM বুথ #${num} স্থাপন`, `Installed New ATM Booth #${num}`);
+            showToast(t(`নতুন ATM বুথ #${num} যুক্ত হয়েছে!`, `New ATM Booth #${num} added!`), 'success');
+            saveGameState();
+            renderAll();
+        }
+
+        function handleMfsRequest(mfsId, action) {
+            if (isOnlineLocked()) {
+                showToast(t('১২ ঘণ্টার MFS সার্ভার আপডেট চলছে — এখন সকল অনলাইন সার্ভিস বন্ধ!', '12h MFS server update active — Online services paused!'), 'error');
+                return;
+            }
+            const req = state.mfsRequests.find((m) => m.id === mfsId);
+            if (!req || req.status !== 'pending') return;
+            if (!spendAp(1)) return;
+
+            if (action === 'approve') {
+                if (req.type === 'kyc_signup') {
+                    if (!req.kyc || !req.face) {
+                        recordInspectionMistake('KYC/Face যাচাই ছাড়াই MFS অ্যাকাউন্ট অনুমোদন করা হয়েছে', 'Approved MFS signup without KYC/Face', 15000);
+                        return;
+                    }
+                    const newAccId = 'AC-' + (1000 + state.accounts.length + 1);
+                    state.accounts.push({
+                        id: newAccId,
+                        customerNameBn: req.customerNameBn,
+                        customerNameEn: req.customerNameEn,
+                        nid: req.nidSubmitted || 'NID-' + Math.floor(1000000 + Math.random() * 8999999),
+                        balance: req.amount,
+                        creditScore: 650,
+                        status: 'active',
+                        hasChequebook: false,
+                        hasAtmCard: false
+                    });
+                    addLedgerEntry(state, 'MFS New Account Deposit', req.amount, 'in', `${req.customerNameBn} MFS KYC অ্যাকাউন্ট`, `${req.customerNameEn} MFS KYC Account`);
+                } else {
+                    addLedgerEntry(state, 'MFS Transaction Fee', Math.max(150, Math.round(req.amount * 0.015)), 'in', `${req.customerNameBn} (${req.type})`, `${req.customerNameEn} (${req.type})`);
+                }
+                req.status = 'completed';
+                showToast(t('MFS লেনদেন সম্পন্ন হয়েছে!', 'MFS request processed!'), 'success');
+            } else {
+                req.status = 'flagged';
+                showToast(t('সন্দেহজনক MFS অনুরোধ ফ্ল্যাগ করা হয়েছে!', 'Suspicious MFS request flagged!'), 'info');
+            }
+            saveGameState();
+            renderAll();
+        }
+
+        function handleUtilityBill(billId, action) {
+            const bill = state.utilityBills.find((b) => b.id === billId);
+            if (!bill || bill.status !== 'pending') return;
+            if (!spendAp(1)) return;
+            if (action === 'approve') {
+                if (!bill.docOk) {
+                    recordInspectionMistake('ভুল মিটার/ডকুমেন্ট থাকা সত্ত্বেও ইউটিলিটি বিল অনুমোদন', 'Approved utility bill with invalid meter/document', 10000);
+                    return;
+                }
+                bill.status = 'paid';
+                addLedgerEntry(state, 'Utility Bill Collection', bill.amount + 100, 'in', `${bill.billTypeBn} — ${bill.customerNameBn}`, `${bill.billTypeEn} — ${bill.customerNameEn}`);
+                showToast(t('ইউটিলিটি বিল আদায় ও সেটেলমেন্ট সম্পন্ন!', 'Utility bill collected & settled!'), 'success');
+            } else {
+                if (bill.docOk) {
+                    recordInspectionMistake('বৈধ মিটার ডকুমেন্ট থাকা সত্ত্বেও ইউটিলিটি বিল ফ্ল্যাগ করা হয়েছে', 'Flagged valid utility bill document', 10000);
+                } else {
+                    state.reputation = Math.min(100, state.reputation + 1);
+                    showToast(t('ত্রুটিপূর্ণ বিল ডকুমেন্ট সঠিকভাবে ফ্ল্যাগ করা হয়েছে!', 'Invalid bill document correctly flagged!'), 'success');
+                }
+                bill.status = 'flagged';
+            }
+            saveGameState();
+            renderAll();
+        }
+
+        function handleIrregularityStep(irrId, step) {
+            if (!spendAp(1)) return;
+            const irr = state.irregularities.find((i) => i.id === irrId);
+            if (!irr) return;
+            if (step === 'interrogate') {
+                irr.interrogated = true;
+                showToast(
+                    irr.validExcuse
+                        ? t('জিজ্ঞাসাবাদে উপযুক্ত কারণ পাওয়া গেছে!', 'Valid explanation found during interrogation!')
+                        : t('জিজ্ঞাসাবাদে কোনো উপযুক্ত কারণ পাওয়া যায়নি — অ্যাকাউন্ট ক্লোজ করুন!', 'No valid excuse found — Close the account!'),
+                    'info'
+                );
+            } else if (step === 'close_account') {
+                irr.accountClosed = true;
+                irr.caseOptionUntilDay = state.day + 7;
+                const acc = state.accounts.find((a) => a.id === irr.accountId);
+                if (acc) acc.status = 'closed_irregularity';
+                showToast(t('অ্যাকাউন্ট ক্লোজ করা হয়েছে! আগামী ৭ দিন পর্যন্ত ঐচ্ছিক মামলা করার সুযোগ খোলা থাকবে।', 'Account closed! Optional lawsuit window open for 7 days.'), 'success');
+            } else if (step === 'file_case') {
+                if (!irr.accountClosed) {
+                    recordInspectionMistake('আগে অ্যাকাউন্ট ক্লোজ না করেই সরাসরি মামলা করা হয়েছে', 'Filed lawsuit before closing account first', 15000);
+                    return;
+                }
+                irr.caseFiled = true;
+                irr.resolved = true;
+                state.courtCases.push({
+                    id: 'CASE-IRR-' + (state.courtCases.length + 101),
+                    caseType: irr.kind,
+                    titleBn: `অনিয়ম/ডিজঅনার/AML মামলা (${irr.customerNameBn}) — ${irr.penalCodeBn}`,
+                    titleEn: `Irregularity/Dishonor/AML Case (${irr.customerNameEn}) — ${irr.penalCodeEn}`,
+                    claimAmount: irr.amount,
+                    daysRemaining: 3,
+                    status: 'ongoing',
+                    policeReported: true
+                });
+                showToast(t('থানা ও আদালতে মামলা দায়ের করা হয়েছে — ৩ দিন পর রায় পাওয়া যাবে!', 'Police & court case filed — verdict in 3 days!'), 'success');
+            }
+            saveGameState();
+            renderAll();
+        }
+
+        function handleAccountSecurityStep(secId, nextStep) {
+            if (!spendAp(1)) return;
+            const sec = (state.accountSecurityCases || []).find((s) => s.id === secId);
+            if (!sec) return;
+            const acc = state.accounts.find((a) => a.id === sec.accountId);
+
+            if (nextStep === 'closed_frozen') {
+                sec.step = 'closed_frozen';
+                if (acc) acc.status = 'frozen_security';
+                showToast(t(`অ্যাকাউন্ট ${sec.accountId} নিরাপত্তার জন্য সাময়িক ক্লোজ/ফ্রিজ করা হয়েছে!`, `Account ${sec.accountId} temporarily closed/frozen for security!`), 'success');
+            } else if (nextStep === 'legal_aided') {
+                if (sec.step !== 'closed_frozen') {
+                    recordInspectionMistake('অ্যাকাউন্ট ক্লোজ/ফ্রিজ না করেই আইনি সহায়তা ধাপে যাওয়া হয়েছে', 'Started legal aid before freezing compromised account', 15000);
+                    return;
+                }
+                sec.step = 'legal_aided';
+                state.courtCases.push({
+                    id: 'CASE-SEC-' + (state.courtCases.length + 101),
+                    caseType: 'cyber_security',
+                    titleBn: `অ্যাকাউন্ট হ্যাকিং সাইবার ও আইনি সহায়তা (${sec.customerNameBn})`,
+                    titleEn: `Account Hack Cyber & Legal Aid (${sec.customerNameEn})`,
+                    claimAmount: 50000,
+                    daysRemaining: 2,
+                    status: 'ongoing',
+                    policeReported: true
+                });
+                showToast(t('সাইবার সেল ও আইনি সহায়তা চালু হয়েছে!', 'Cyber & legal aid initiated!'), 'success');
+            } else if (nextStep === 'reactivated') {
+                if (sec.step !== 'legal_aided') {
+                    recordInspectionMistake('আইনি ও নিরাপত্তা যাচাই শেষ না করেই হ্যাক হওয়া অ্যাকাউন্ট চালু করা হয়েছে', 'Reactivated compromised account before legal/security resolution', 20000);
+                    return;
+                }
+                sec.step = 'reactivated';
+                if (acc) acc.status = 'active';
+                state.reputation = Math.min(100, state.reputation + 3);
+                pushMessage(
+                    'নিরাপত্তা সমাধান বার্তা',
+                    'Security Resolution',
+                    `${sec.customerNameBn} (${sec.accountId}) এর হ্যাকিং সমস্যার সমাধান শেষে অ্যাকাউন্ট পুনরায় সচল করা হয়েছে!`,
+                    `${sec.customerNameEn}'s (${sec.accountId}) account has been safely reactivated after resolution!`
+                );
+                showToast(t(`অ্যাকাউন্ট ${sec.accountId} সমাধান শেষে পুনরায় সচল করা হয়েছে (+৩ রেপুটেশন)!`, `Account ${sec.accountId} reactivated (+3 Rep)!`), 'success');
+            }
+            saveGameState();
+            renderAll();
+        }
+
+        function replyToCustomerMessage(msgId, optionId) {
+            if (!spendAp(1)) return;
+            const msg = state.messages.find((m) => m.id === msgId);
+            if (!msg || msg.replied || !Array.isArray(msg.replyOptions)) return;
+            const chosen = msg.replyOptions.find((o) => o.id === optionId);
+            if (!chosen) return;
+
+            msg.replied = true;
+            msg.unread = false;
+            msg.chosenReplyBn = chosen.bn;
+            msg.chosenReplyEn = chosen.en;
+
+            if (chosen.correct) {
+                state.reputation = Math.min(100, state.reputation + 2);
+                addLedgerEntry(state, 'Customer Service Bonus', 2500, 'in', `সঠিক কাস্টমার কেয়ার রিপ্লাই (${msg.channel})`, `Accurate Customer Service Reply (${msg.channel})`);
+                showToast(t('প্রশ্নানুযায়ী সঠিক উত্তর দেওয়া হয়েছে (+২ রেপুটেশন)!', 'Accurate service reply sent (+2 Rep)!'), 'success');
+            } else {
+                recordInspectionMistake(
+                    `${msg.channel} সাপোর্টে গ্রাহকের প্রশ্নের ভুল/অসামঞ্জস্যপূর্ণ উত্তর দেওয়া হয়েছে`,
+                    `Sent inaccurate/mismatched reply on ${msg.channel} support`,
+                    15000
+                );
+            }
+            saveGameState();
+            renderAll();
+        }
+
+        function sendScheduledNotice(kind) {
+            if (!spendAp(1)) return;
+            if (kind === 'statement') {
+                state.statementSentThisMonth = true;
+                pushMessage('অ্যাকাউন্ট স্টেটমেন্ট', 'Account Statement', 'সকল গ্রাহককে মাসিক ব্যালেন্স ও লেনদেন স্টেটমেন্ট পাঠানো হয়েছে।', 'Monthly account statement sent to all clients.');
+                showToast(t('মাসিক স্টেটমেন্ট বার্তা পাঠানো হয়েছে!', 'Monthly statement sent!'), 'success');
+            } else if (kind === 'maintenance') {
+                state.maintenanceNoticeSentThisMonth = true;
+                pushMessage('রক্ষণাবেক্ষণ সতর্কবার্তা', 'Maintenance Alert', 'আগামীকাল ১০ তারিখে ১২ ঘণ্টার সার্ভার আপডেট হবে—সকল গ্রাহককে আগাম জানানো হয়েছে।', 'Clients notified of tomorrow’s Day-10 12h server update.');
+                showToast(t('সার্ভার রক্ষণাবেক্ষণ সতর্কবার্তা পাঠানো হয়েছে!', 'Maintenance warning sent!'), 'success');
+            }
+            saveGameState();
+            renderAll();
+        }
+
+        function assignTechExpert(target) {
+            const fee = 45000;
+            if (state.capital < fee) {
+                showToast(t('আইটি এক্সপার্ট নিয়োগের জন্য পর্যাপ্ত মূলধন নেই!', 'Insufficient capital for IT expert!'), 'error');
+                return;
+            }
+            if (!spendAp(1)) return;
+            if (target === 'portal' && state.portalTechError && !state.portalTechError.expertAssigned) {
+                state.portalTechError.expertAssigned = true;
+                state.portalTechError.daysLeft = 1;
+                addLedgerEntry(state, 'IT Expert Fee (Portal)', fee, 'out', 'ওয়েব পোর্টাল টেকনিক্যাল এরর সমাধানে এক্সপার্ট নিয়োগ', 'Assigned IT Expert for Web Portal Error');
+                showToast(t('ওয়েব পোর্টাল এক্সপার্ট নিয়োগ হয়েছে—১ দিন পর এরর সমাধান হবে!', 'Portal expert assigned—fixed in 1 day!'), 'success');
+            } else if (target === 'mfs' && state.mfsTechError && !state.mfsTechError.expertAssigned) {
+                state.mfsTechError.expertAssigned = true;
+                state.mfsTechError.daysLeft = 1;
+                addLedgerEntry(state, 'IT Expert Fee (MFS)', fee, 'out', 'MFS সফটওয়্যার টেকনিক্যাল এরর সমাধানে এক্সপার্ট নিয়োগ', 'Assigned IT Expert for MFS Error');
+                showToast(t('MFS এক্সপার্ট নিয়োগ হয়েছে—১ দিন পর এরর সমাধান হবে!', 'MFS expert assigned—fixed in 1 day!'), 'success');
+            }
+            saveGameState();
+            renderAll();
+        }
+
+        function runPortalUpgrade() {
+            const cost = 250000;
+            if (state.capital < cost) {
+                showToast(t('পোর্টাল আপগ্রেডের জন্য পর্যাপ্ত মূলধন নেই!', 'Insufficient capital for portal upgrade!'), 'error');
+                return;
+            }
+            if (!spendAp(1)) return;
+            state.portalVersion = Number((state.portalVersion + 0.1).toFixed(1));
+            state.portalMaintenanceHours = 12;
+            addLedgerEntry(state, 'Web Portal Upgrade', cost, 'out', `ওয়েব পোর্টাল v${state.portalVersion} আপগ্রেড`, `Web Portal v${state.portalVersion} Upgrade`);
+            showToast(t('পোর্টাল আপগ্রেড শুরু — ১২ ঘণ্টা অনলাইন বন্ধ, ব্রাঞ্চ সচল!', 'Portal upgrade started — Online paused 12h, branch open!'), 'success');
+            saveGameState();
+            renderAll();
+        }
+
+        function prosecuteStaff(staffId) {
+            if (!spendAp(1)) return;
+            const stf = state.staff.find((s) => s.id === staffId);
+            if (!stf || stf.removed) return;
+            stf.removed = true;
+            const sNameBn = stf.nameBn || stf.name;
+            const sNameEn = stf.nameEn || stf.name;
+            state.courtCases.push({
+                id: 'CASE-STF-' + (state.courtCases.length + 101),
+                caseType: 'staff_corruption',
+                titleBn: `দুর্নীতি/ঘুষ অভিযোগে কর্মকর্তা অপসারণ মামলা (${sNameBn})`,
+                titleEn: `Staff Bribery Removal Case (${sNameEn})`,
+                claimAmount: 75000,
+                daysRemaining: 2,
+                status: 'ongoing',
+                policeReported: true
+            });
+            showToast(t(`${isBn() ? sNameBn : sNameEn} এর বিরুদ্ধে মামলা দায়ের ও অপসারণ করা হয়েছে!`, `Prosecuted & removed ${isBn() ? sNameBn : sNameEn}!`), 'success');
+            saveGameState();
+            renderAll();
+        }
+
+        function hireReplacementStaff() {
+            const cost = 120000;
+            if (state.capital < cost) {
+                showToast(t('নতুন কর্মকর্তা নিয়োগের জন্য পর্যাপ্ত মূলধন নেই!', 'Insufficient capital to hire staff!'), 'error');
+                return;
+            }
+            if (!spendAp(1)) return;
+            addLedgerEntry(state, 'New Staff Onboarding', cost, 'out', 'নতুন ব্যাংক কর্মকর্তা নিয়োগ', 'Hired New Honest Bank Officer');
+            const idx = state.staff.length + 101;
+            const pair = generateCustomerPair(state);
+            state.staff.push({
+                id: 'STF-' + idx,
+                nameBn: pair.bn,
+                nameEn: pair.en,
+                roleBn: 'অপারেশনস অফিসার',
+                roleEn: 'Operations Officer',
+                salary: 31000,
+                honest: true,
+                accused: false,
+                removed: false
+            });
+            saveGameState();
+            renderAll();
+            showToast(t('নতুন সৎ ব্যাংক কর্মকর্তা নিয়োগ দেওয়া হয়েছে!', 'New honest bank officer hired!'), 'success');
+        }
+
+        function settleRemittance(fxId) {
+            if (!spendAp(1)) return;
+            const fx = state.remittances.find((r) => r.id === fxId);
+            if (!fx || fx.status !== 'pending') return;
+            fx.status = 'completed';
+            addLedgerEntry(state, 'Remittance Commission', Math.round(fx.amountBdt * 0.025), 'in', `${fx.customerNameBn} (${fx.country}) রেমিট্যান্স`, `${fx.customerNameEn} (${fx.country}) Remittance`);
+            showToast(t('বৈদেশিক রেমিট্যান্স প্রসেস সম্পন্ন!', 'Foreign remittance processed!'), 'success');
+            saveGameState();
+            renderAll();
+        }
+
+        // ==========================================
+        // MODAL & UI RENDERING
+        // ==========================================
+        function openModal(title, bodyHtml, buttons = []) {
+            const overlay = document.getElementById('modalOverlay');
+            document.getElementById('modalTitle').textContent = title;
+            document.getElementById('modalBody').innerHTML = bodyHtml;
+            const footer = document.getElementById('modalFooter');
+            footer.innerHTML = '';
+            buttons.forEach((b) => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = `px-3.5 py-2 rounded-xl text-xs cursor-pointer ${b.cls || 'bg-slate-800 text-white'}`;
+                btn.textContent = b.label;
+                btn.onclick = b.onClick;
+                footer.appendChild(btn);
+            });
+            overlay.classList.remove('hidden');
+            overlay.classList.add('flex');
+        }
+
+        function closeModal() {
+            const overlay = document.getElementById('modalOverlay');
+            overlay.classList.add('hidden');
+            overlay.classList.remove('flex');
+        }
+
+        function openRenameModal() {
+            const currentName = isBn() ? (state.bankNameBn || state.bankName) : (state.bankNameEn || state.bankName);
+            openModal(
+                t('ব্যাংকের নাম পরিবর্তন করুন', 'Rename Your Bank'),
+                `<input id="bankNameInput" type="text" value="${escapeHtml(currentName)}" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-sm text-white" />`,
+                [
+                    { label: t('বাতিল', 'Cancel'), cls: 'bg-slate-800 text-slate-300', onClick: closeModal },
+                    {
+                        label: t('সংরক্ষণ করুন', 'Save Name'),
+                        cls: 'bg-cyan-500 text-slate-950 font-bold',
+                        onClick: () => {
+                            const val = (document.getElementById('bankNameInput')?.value || '').trim();
+                            if (val) {
+                                state.bankNameBn = val;
+                                state.bankNameEn = val;
+                                saveGameState();
+                                renderAll();
+                            }
+                            closeModal();
+                        }
+                    }
+                ]
+            );
+        }
+
+        function confirmResetModal() {
+            openModal(
+                t('গেম রিসেট নিশ্চিত করুন', 'Confirm Simulation Reset'),
+                `<p class="text-xs text-slate-300">${t('আপনি কি নিশ্চিত যে প্রথম দিন থেকে নতুন করে শুরু করতে চান?', 'Are you sure you want to reset all progress back to Day 1?')}</p>`,
+                [
+                    { label: t('না', 'Cancel'), cls: 'bg-slate-800 text-slate-300', onClick: closeModal },
+                    {
+                        label: t('হ্যাঁ, রিসেট করুন', 'Yes, Reset'),
+                        cls: 'bg-rose-500 text-white font-bold',
+                        onClick: () => {
+                            state = createInitialState();
+                            saveGameState();
+                            closeModal();
+                            renderAll();
+                            showToast(t('গেম প্রথম থেকে শুরু হয়েছে!', 'Game reset to Day 1!'), 'info');
+                        }
+                    }
+                ]
+            );
+        }
+
+        function toggleLanguage() {
+            state.lang = isBn() ? 'en' : 'bn';
+            saveGameState();
+            renderAll();
+        }
+
+        function switchTab(tabName) {
+            currentTab = tabName;
+            document.querySelectorAll('.tab-btn').forEach((btn) => {
+                btn.classList.toggle('active', btn.dataset.tab === tabName);
+            });
+            renderWorkspace();
+        }
+
+        function renderHeaderAndKpis() {
+            const year = Math.floor((state.day - 1) / DAYS_PER_YEAR) + 1;
+            const dayOfYear = ((state.day - 1) % DAYS_PER_YEAR) + 1;
+            const dayOfMonth = ((state.day - 1) % DAYS_PER_MONTH) + 1;
+            const weekdayIdx = (state.day - 1) % 7;
+            const weekdayText = isBn() ? WEEKDAYS_BN[weekdayIdx] : WEEKDAYS_EN[weekdayIdx];
+
+            document.getElementById('bankNameDisplay').textContent = isBn() ? (state.bankNameBn || state.bankName) : (state.bankNameEn || state.bankName);
+            document.getElementById('calendarSubtitle').textContent = isBn()
+                ? `দিন ${state.day} (মাসের ${dayOfMonth} তারিখ) • বছর ${year} (${dayOfYear}/৬০) • ${weekdayText}`
+                : `Day ${state.day} (Month Day ${dayOfMonth}) • Year ${year} (${dayOfYear}/60) • ${weekdayText}`;
+
+            document.getElementById('hourDisplay').textContent = `${String(state.hour).padStart(2, '0')}:00`;
+            document.getElementById('langLabel').textContent = isBn() ? 'English' : 'বাংলা';
+
+            document.querySelectorAll('[data-i18n]').forEach((el) => {
+                const key = el.getAttribute('data-i18n');
+                if (I18N[state.lang] && I18N[state.lang][key]) {
+                    el.textContent = I18N[state.lang][key];
+                }
+            });
+
+            document.getElementById('kpiCapital').textContent = formatMoney(state.capital);
+            document.getElementById('kpiAp').textContent = `${state.ap} / ${state.maxAp}`;
+            document.getElementById('kpiRep').textContent = `${state.reputation}%`;
+            document.getElementById('kpiMistakes').textContent = `${state.mistakes} / ${state.maxMistakes}`;
+
+            const onlineEl = document.getElementById('kpiOnlineStatus');
+            if (isOnlineLocked()) {
+                const hrs = Math.max(state.mfsMaintenanceHours, state.portalMaintenanceHours);
+                onlineEl.textContent = isBn() ? `⏸ আপডেট লক (${hrs} ঘণ্টা বাকি)` : `⏸ Update Lock (${hrs}h left)`;
+                onlineEl.className = 'text-xs sm:text-sm font-bold text-amber-300 mt-1';
+            } else {
+                onlineEl.textContent = isBn() ? '● সচল (Active)' : '● Active (24/7)';
+                onlineEl.className = 'text-xs sm:text-sm font-bold text-emerald-300 mt-1';
+            }
+
+            const activeAccCount = state.accounts.filter((a) => a.status === 'active').length;
+            const activeLoanCount = state.loans.filter((l) => l.status === 'active').length;
+            document.getElementById('kpiAccounts').textContent = `${activeAccCount} / ${activeLoanCount}`;
+
+            const alertStrip = document.getElementById('alertStrip');
+            const alerts = [];
+            if ((dayOfMonth === 14 || dayOfMonth === 15 || dayOfMonth === 1) && !state.statementSentThisMonth) {
+                alerts.push(`
+                    <div class="flex items-center justify-between gap-2 flex-wrap bg-amber-500/15 border border-amber-500/40 rounded-xl px-3.5 py-2 text-xs text-amber-200">
+                        <span>📢 ${t('সতর্কবার্তা: মাসের ১ তারিখে গ্রাহকদের মাসিক স্টেটমেন্ট বার্তা পাঠানো বাধ্যতামূলক!', 'Reminder: Monthly account statement notice on Day 1 is mandatory!')}</span>
+                        <button type="button" onclick="sendScheduledNotice('statement')" class="px-3 py-1 rounded-lg bg-amber-400 text-slate-950 font-bold cursor-pointer">${t('এখনই স্টেটমেন্ট পাঠান', 'Send Statement Now')}</button>
+                    </div>
+                `);
+            }
+            if ((dayOfMonth === 8 || dayOfMonth === 9) && !state.maintenanceNoticeSentThisMonth) {
+                alerts.push(`
+                    <div class="flex items-center justify-between gap-2 flex-wrap bg-cyan-500/15 border border-cyan-500/40 rounded-xl px-3.5 py-2 text-xs text-cyan-200">
+                        <span>🛠 ${t('সতর্কবার্তা: ১০ তারিখের সার্ভার রক্ষণাবেক্ষণের ১ দিন আগে (৯ তারিখে) গ্রাহকদের বার্তা দিন!', 'Reminder: Send server maintenance alert 1 day before Day 10!')}</span>
+                        <button type="button" onclick="sendScheduledNotice('maintenance')" class="px-3 py-1 rounded-lg bg-cyan-400 text-slate-950 font-bold cursor-pointer">${t('রক্ষণাবেক্ষণ বার্তা পাঠান', 'Send Maintenance Notice')}</button>
+                    </div>
+                `);
+            }
+            if (alerts.length > 0) {
+                alertStrip.innerHTML = `<div class="space-y-2">${alerts.join('')}</div>`;
+                alertStrip.classList.remove('hidden');
+            } else {
+                alertStrip.classList.add('hidden');
+            }
+        }
+
+        function renderWorkspace() {
+            const box = document.getElementById('workspaceContainer');
+            if (!box) return;
+
+            if (currentTab === 'counter') {
+                box.innerHTML = renderCounterTab();
+            } else if (currentTab === 'accounts') {
+                box.innerHTML = renderAccountsTab();
+            } else if (currentTab === 'atm') {
+                box.innerHTML = renderAtmTab();
+            } else if (currentTab === 'mfs') {
+                box.innerHTML = renderMfsTab();
+            } else if (currentTab === 'legal') {
+                box.innerHTML = renderLegalTab();
+            } else if (currentTab === 'portal') {
+                box.innerHTML = renderPortalTab();
+            } else if (currentTab === 'messages') {
+                box.innerHTML = renderMessagesTab();
+            }
+        }
+
+        function renderCounterTab() {
+            const weekend = isWeekendHoliday(state.day);
+            const criteriaCards = Object.values(LOAN_CRITERIA).map((c) => `
+                <div class="glass-card rounded-xl p-3 text-xs space-y-1">
+                    <div class="font-bold text-cyan-300">${isBn() ? c.bn : c.en} (${(c.interestRate * 100).toFixed(1)}%)</div>
+                    <div class="text-slate-300">${t('ন্যূনতম ব্যালেন্স', 'Min Balance')}: <strong>${formatMoney(c.minBalance)}</strong> • ${t('স্কোর', 'Score')}: <strong>${c.minCreditScore}+</strong></div>
+                    <div class="text-slate-400 text-[11px]">${isBn() ? c.docHintBn : c.docHintEn}</div>
+                </div>
+            `).join('');
+
+            const pendingReqs = state.counterRequests.filter((r) => r.status === 'pending' || r.status === 'processing');
+            const reqHtml = pendingReqs.length === 0
+                ? `<div class="glass-panel rounded-2xl p-6 text-center text-xs text-slate-400">${t('বর্তমানে কাউন্টারে কোনো পেন্ডিং আবেদন নেই।', 'No pending counter applications right now.')}</div>`
+                : pendingReqs.map((r) => {
+                    const typeLabels = {
+                        open_account: t('নতুন অ্যাকাউন্ট (৩ দিন)', 'Open Account (3d)'),
+                        deposit: t('ডিপোজিট (দিনের দিন)', 'Deposit (Same-Day)'),
+                        withdraw_cash: t('নগদ উত্তোলন (দিনের দিন)', 'Cash Withdraw (Same-Day)'),
+                        withdraw_cheque: t('চেক উত্তোলন (দিনের দিন)', 'Cheque Withdraw (Same-Day)'),
+                        loan: `${t('লোন (৩ দিন)', 'Loan (3d)')}: ${isBn() ? (LOAN_CRITERIA[r.loanType]?.bn || '') : (LOAN_CRITERIA[r.loanType]?.en || '')}`,
+                        credit_card: t('ক্রেডিট কার্ড আবেদন', 'Credit Card App')
+                    };
+                    return `
+                    <div class="glass-card rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div class="space-y-1">
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <span class="text-xs font-bold px-2 py-0.5 rounded-md bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">${typeLabels[r.type] || r.type}</span>
+                                <span class="text-xs text-slate-400">${r.id} • ${t('দাবিকৃত অ্যাকাউন্ট', 'Claimed A/C')}: <strong class="text-amber-300">${r.claimedAccountId || t('নতুন গ্রাহক', 'New Client')}</strong></span>
+                                ${r.personaBn ? `<span class="text-xs px-2 py-0.5 rounded-md bg-indigo-500/15 text-indigo-300 border border-indigo-500/30">${isBn() ? r.personaBn : r.personaEn}</span>` : ''}
+                                ${r.processDays > 0 && r.status === 'processing' ? `<span class="text-xs px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-300">${t(`প্রসেসিং: বাকি ${r.processDays} দিন`, `Processing: ${r.processDays}d left`)}</span>` : ''}
+                            </div>
+                            <div class="font-bold text-white text-sm sm:text-base">${escapeHtml(getName(r))} — <span class="text-emerald-300">${formatMoney(r.amount)}</span></div>
+                            <div class="text-xs text-slate-400">
+                                NID: ${escapeHtml(r.nidSubmitted || 'N/A')} • KYC: ${r.kyc ? '✓' : '✕'} • Face: ${r.face ? '✓' : '✕'} • Doc: ${r.docValid === false ? '✕' : '✓'} • Credit: ${r.creditScore || 670}
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2 flex-wrap">
+                            ${r.status === 'pending' ? `
+                                <button type="button" onclick="openManualVerifyModal('counter', '${r.id}')" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white shadow cursor-pointer">🔍 ${t('ডকুমেন্ট যাচাই ও সিদ্ধান্ত', 'Inspect & Decide')}</button>
+                                <button type="button" onclick="rejectOrSuggestCounterRequest('${r.id}', 'suggest')" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/30 cursor-pointer">${t('সাজেশন + ফ্ল্যাগ', 'Suggest + Flag')}</button>
+                            ` : `<span class="text-xs text-amber-300 font-semibold">${t('৩ দিনের প্রক্রিয়াধীন...', '3-Day Processing...')}</span>`}
+                        </div>
+                    </div>`;
+                }).join('');
+
+            const activeLoansHtml = state.loans.filter((l) => l.status === 'active').map((ln) => `
+                <div class="glass-card rounded-2xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div class="text-xs space-y-1">
+                        <div class="font-bold text-white">${escapeHtml(getName(ln))} (${ln.id}) — ${isBn() ? (LOAN_CRITERIA[ln.loanType]?.bn || '') : (LOAN_CRITERIA[ln.loanType]?.en || '')}</div>
+                        <div class="text-slate-300">${t('কিস্তি (EMI)', 'EMI')}: <strong>${formatMoney(ln.emiAmount)}</strong> • ${t('বাকি কিস্তি', 'Remaining')}: ${ln.remainingEmis} • <span class="${ln.missedEmis >= 3 ? 'text-rose-400 font-bold' : 'text-slate-400'}">${t('মিস কিস্তি', 'Missed EMIs')}: ${ln.missedEmis}</span></div>
+                    </div>
+                    <div class="flex items-center gap-2 flex-wrap">
+                        ${ln.missedEmis >= 3 && !ln.smsSentAt3 ? `<button type="button" onclick="handleLoanAction('${ln.id}', 'sms3')" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-500 text-slate-950 cursor-pointer">${t('৩-EMI ফোন বার্তা পাঠান', 'Send 3-EMI SMS')}</button>` : ''}
+                        ${ln.missedEmis >= 6 ? `<button type="button" onclick="handleLoanAction('${ln.id}', 'court6')" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-rose-500 text-white cursor-pointer">${t('৬-EMI কোর্ট ও থানা মামলা', '6-EMI Court & Police')}</button>` : ''}
+                    </div>
+                </div>
+            `).join('');
+
+            return `
+                ${weekend ? `<div class="rounded-2xl p-3.5 bg-amber-500/15 border border-amber-500/40 text-xs text-amber-200 font-semibold">🏖️ ${t('আজ শুক্র/শনিবার সাপ্তাহিক ছুটি—ব্রাঞ্চের অফিশিয়াল কাউন্টার বন্ধ, তবে MFS অ্যাপ, অনলাইন ও ATM বুথ ২৪/৭ চালু আছে।', 'Weekend Holiday (Fri/Sat)—Branch counter closed, while MFS App, Online & ATM booths remain open 24/7.')}</div>` : ''}
+                <div class="glass-panel rounded-2xl p-4 space-y-3">
+                    <h2 class="text-sm font-extrabold text-cyan-300">${t('লোন ও মাইক্রোফাইন্যান্স ক্যাটাগরি ক্রাইটেরিয়া', 'Loan & Microfinance Category Criteria')}</h2>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">${criteriaCards}</div>
+                </div>
+                <div class="space-y-2.5">
+                    <h2 class="text-sm font-extrabold text-white px-1">${t('কাউন্টার ও লোন আবেদন তালিকা (ম্যানুয়াল ডকুমেন্ট ভেরিফিকেশন)', 'Counter & Loan Queue (Manual Document Verification)')}</h2>
+                    ${reqHtml}
+                </div>
+                ${activeLoansHtml ? `<div class="space-y-2.5"><h2 class="text-sm font-extrabold text-amber-300 px-1">${t('চলমান লোন ও কিস্তি (EMI) মনিটরিং', 'Active Loans & EMI Monitoring')}</h2>${activeLoansHtml}</div>` : ''}
+            `;
+        }
+
+        function renderAccountsTab() {
+            const accCards = state.accounts.map((a) => `
+                <div class="glass-card rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div class="space-y-1 text-xs">
+                        <div class="font-bold text-white text-sm">${escapeHtml(getName(a))} <span class="text-cyan-300">(${a.id})</span></div>
+                        <div class="text-slate-300">NID: <strong>${escapeHtml(a.nid || 'N/A')}</strong> • ${t('সঞ্চয় ব্যালেন্স', 'Balance')}: <strong class="text-emerald-300">${formatMoney(a.balance)}</strong> • Score: <strong>${a.creditScore}</strong></div>
+                        <div class="text-slate-400">Status: <span class="uppercase font-bold ${a.status === 'active' ? 'text-emerald-400' : 'text-rose-400'}">${a.status}</span> • ${t('চেকবই', 'Chequebook')}: ${a.hasChequebook ? '✓' : '✕'} • ${t('ATM কার্ড', 'ATM Card')}: ${a.hasAtmCard ? '✓' : '✕'}</div>
+                    </div>
+                    ${a.status === 'active' ? `<button type="button" onclick="closeCustomerAccountVoluntary('${a.id}')" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-rose-500/20 text-rose-300 border border-slate-700 cursor-pointer">${t('স্বেচ্ছায় ক্লোজ ও সঞ্চয় বুঝিয়ে দিন', 'Voluntary Close & Settle')}</button>` : ''}
+                </div>
+            `).join('');
+
+            const chqCards = state.chequebooks.filter((c) => c.status !== 'rejected').map((c) => `
+                <div class="glass-card rounded-xl p-3 flex items-center justify-between gap-2 flex-wrap text-xs">
+                    <div>
+                        <div class="font-bold text-white">${escapeHtml(getName(c))} <span class="text-amber-300">(${t('দাবিকৃত A/C', 'Claimed A/C')}: ${c.claimedAccountId})</span></div>
+                        <div class="text-slate-400">${c.id} • NID: ${escapeHtml(c.nidSubmitted || 'N/A')} • ${c.status === 'pending_verify' ? t('ম্যানুয়াল ভেরিফিকেশন বাকি', 'Manual Verify Pending') : c.status === 'processing' ? t(`ডেলিভারি বাকি ${c.deliveryDaysLeft} দিন`, `Delivery in ${c.deliveryDaysLeft}d`) : t('হস্তান্তরিত', 'Delivered')}</div>
+                    </div>
+                    ${c.status === 'pending_verify' ? `<button type="button" onclick="openManualVerifyModal('chequebook', '${c.id}')" class="px-3 py-1.5 rounded-xl font-bold bg-cyan-500 hover:bg-cyan-400 text-slate-950 cursor-pointer">🔍 ${t('অ্যাকাউন্ট যাচাই ও সিদ্ধান্ত', 'Verify Account & Decide')}</button>` : ''}
+                </div>
+            `).join('');
+
+            const atmCardsHtml = state.atmCards.filter((c) => c.status !== 'rejected').map((c) => `
+                <div class="glass-card rounded-xl p-3 flex items-center justify-between gap-2 flex-wrap text-xs">
+                    <div>
+                        <div class="font-bold text-white">${escapeHtml(getName(c))} <span class="text-amber-300">(${t('দাবিকৃত A/C', 'Claimed A/C')}: ${c.claimedAccountId})</span></div>
+                        <div class="text-slate-400">${c.id} • NID: ${escapeHtml(c.nidSubmitted || 'N/A')} • ${c.status === 'pending_verify' ? t('ম্যানুয়াল ভেরিফিকেশন বাকি', 'Manual Verify Pending') : c.status === 'activating' ? t(`অ্যাক্টিভ হতে ${c.activeHoursLeft} ঘণ্টা বাকি`, `Active in ${c.activeHoursLeft}h`) : t('সক্রিয়', 'Active')}</div>
+                    </div>
+                    ${c.status === 'pending_verify' ? `<button type="button" onclick="openManualVerifyModal('atmcard', '${c.id}')" class="px-3 py-1.5 rounded-xl font-bold bg-emerald-500 hover:bg-emerald-400 text-slate-950 cursor-pointer">🔍 ${t('অ্যাকাউন্ট যাচাই ও সিদ্ধান্ত', 'Verify Account & Decide')}</button>` : ''}
+                </div>
+            `).join('');
+
+            return `
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                    <div class="space-y-2.5">
+                        <h3 class="text-sm font-extrabold text-cyan-300">${t('ব্যাংকের নিবন্ধিত গ্রাহক অ্যাকাউন্ট ডাটাবেস', 'Registered Customer Account Database')}</h3>
+                        ${accCards}
+                    </div>
+                    <div class="space-y-4">
+                        <div class="space-y-2">
+                            <h3 class="text-sm font-extrabold text-amber-300">${t('চেকবই ইস্যু (ডাটাবেস মিলিয়ে Approve/Reject করুন)', 'Chequebook Issuance (Verify Registry & Approve/Reject)')}</h3>
+                            ${chqCards || `<div class="text-xs text-slate-400">${t('কোনো চেকবই আবেদন নেই।', 'No chequebook requests.')}</div>`}
+                        </div>
+                        <div class="space-y-2">
+                            <h3 class="text-sm font-extrabold text-emerald-300">${t('ATM কার্ড ইস্যু (ডাটাবেস মিলিয়ে Approve/Reject করুন)', 'ATM Card Issuance (Verify Registry & Approve/Reject)')}</h3>
+                            ${atmCardsHtml || `<div class="text-xs text-slate-400">${t('কোনো ATM কার্ড আবেদন নেই।', 'No ATM card requests.')}</div>`}
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderAtmTab() {
+            const atmCards = state.atms.map((atm) => {
+                const isCashDay = (state.day % 3) === atm.cashScheduleMod;
+                const isSwDay = (state.day % 5) === atm.swScheduleMod;
+                return `
+                <div class="glass-card rounded-2xl p-4 space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <span class="font-bold text-white text-sm">${escapeHtml(isBn() ? atm.nameBn : atm.nameEn)}</span>
+                        <span class="text-xs px-2 py-0.5 rounded-full ${atm.maintHoursLeft > 0 ? 'bg-amber-500/20 text-amber-300' : 'bg-emerald-500/20 text-emerald-300'}">
+                            ${atm.maintHoursLeft > 0 ? t(`আপডেট (${atm.maintHoursLeft} ঘণ্টা)`, `Maint (${atm.maintHoursLeft}h)`) : t('সচল ২৪/৭', 'Online 24/7')}
+                        </span>
+                    </div>
+                    <div class="text-xs text-slate-300 space-y-1">
+                        <div>${t('ক্যাশ রিজার্ভ', 'Cash Reserve')}: <strong class="${atm.cash < 100000 ? 'text-rose-400' : 'text-emerald-300'}">${formatMoney(atm.cash)}</strong> / ${formatMoney(atm.maxCash)}</div>
+                        <div>${t('সফটওয়্যার ভার্সন', 'Software')}: <strong>v${atm.swVersion.toFixed(1)}</strong> • ${t('দারোয়ান বেতন', 'Guard Salary')}: ${formatMoney(atm.guardSalary)}</div>
+                        <div class="flex items-center gap-2 flex-wrap pt-1">
+                            <span class="px-2 py-0.5 rounded text-[11px] ${isCashDay ? 'bg-emerald-500/20 text-emerald-300' : 'bg-slate-800 text-slate-400'}">${isCashDay ? t('✓ আজ ক্যাশ রিফিল দিন', '✓ Cash Refill Day') : t('অন্য দিন রিফিল', 'Off Refill Day')}</span>
+                            <span class="px-2 py-0.5 rounded text-[11px] ${isSwDay ? 'bg-cyan-500/20 text-cyan-300' : 'bg-slate-800 text-slate-400'}">${isSwDay ? t('✓ আজ সফটওয়্যার দিন', '✓ SW Update Day') : t('অন্য দিন আপডেট', 'Off SW Day')}</span>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2 pt-1 flex-wrap">
+                        <button type="button" onclick="handleAtmAction('${atm.id}', 'refill')" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-500 hover:bg-emerald-400 text-slate-950 cursor-pointer">${t('টাকা পাঠান ও রিফিল', 'Send Cash & Refill')}</button>
+                        <button type="button" onclick="handleAtmAction('${atm.id}', 'sw_update')" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-cyan-500 hover:bg-cyan-400 text-slate-950 cursor-pointer">${t('সফটওয়্যার আপডেট (৬ ঘণ্টা)', 'SW Update (6h)')}</button>
+                    </div>
+                </div>`;
+            }).join('');
+
+            return `
+                <div class="glass-panel rounded-2xl p-4 flex items-center justify-between gap-3 flex-wrap">
+                    <div>
+                        <h2 class="text-sm sm:text-base font-extrabold text-cyan-300">${t(`ATM বুথ নেটওয়ার্ক (${state.atms.length}টি বুথ সক্রিয়)`, `ATM Booth Network (${state.atms.length} Booths Active)`)}</h2>
+                        <p class="text-xs text-slate-400">${t('নির্ধারিত দিনে ক্যাশ রিফিল ও ৬ ঘণ্টার সফটওয়্যার আপডেট করুন; ভুল দিনে করলে পেনাল্টি হবে।', 'Refill cash & run 6h software updates on scheduled days to avoid penalties.')}</p>
+                    </div>
+                    <button type="button" onclick="upgradeAddAtmBooth()" class="px-4 py-2 rounded-xl text-xs font-bold bg-gradient-to-r from-cyan-500 to-blue-600 text-white shadow cursor-pointer">
+                        + ${t('নতুন ATM বুথ বাড়ান (৳৩,৫০,০০০)', 'Expand New ATM Booth (BDT 350,000)')}
+                    </button>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">${atmCards}</div>
+            `;
+        }
+
+        function renderMfsTab() {
+            const mfsBannerHtml = isOnlineLocked()
+                ? `<div class="rounded-xl p-3 bg-amber-500/15 border border-amber-500/40 text-xs text-amber-200 font-semibold">⏸ ${t(`MFS ও অনলাইন সার্ভার আপডেট চলছে (${Math.max(state.mfsMaintenanceHours, state.portalMaintenanceHours)} ঘণ্টা বাকি)—সময় শেষ হলে স্বয়ংক্রিয়ভাবে চালু হবে।`, `MFS & Online server update in progress (${Math.max(state.mfsMaintenanceHours, state.portalMaintenanceHours)}h remaining)—auto-resumes upon completion.`)}</div>`
+                : '';
+
+            const mfsHtml = state.mfsRequests.filter((m) => m.status === 'pending').map((m) => `
+                <div class="glass-card rounded-xl p-3 flex items-center justify-between gap-2 flex-wrap text-xs">
+                    <div>
+                        <div class="font-bold text-white">${escapeHtml(getName(m))} — <span class="text-cyan-300 uppercase">${m.type}</span> (${formatMoney(m.amount)})</div>
+                        <div class="text-slate-400">${m.id} ${m.type === 'kyc_signup' ? `• KYC: ${m.kyc ? '✓' : '✕'} • Face: ${m.face ? '✓' : '✕'}` : ''}</div>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button type="button" onclick="handleMfsRequest('${m.id}', 'approve')" class="px-3 py-1.5 rounded-xl font-bold bg-emerald-500 text-slate-950 cursor-pointer">${t('অনুমোদন', 'Approve')}</button>
+                        <button type="button" onclick="handleMfsRequest('${m.id}', 'flag')" class="px-3 py-1.5 rounded-xl font-semibold bg-rose-500/20 text-rose-300 border border-rose-500/30 cursor-pointer">${t('ফ্ল্যাগ', 'Flag')}</button>
+                    </div>
+                </div>
+            `).join('') || `<div class="text-xs text-slate-400">${t('কোনো পেন্ডিং MFS অনুরোধ নেই।', 'No pending MFS requests.')}</div>`;
+
+            const billHtml = state.utilityBills.filter((b) => b.status === 'pending').map((b) => `
+                <div class="glass-card rounded-xl p-3 flex items-center justify-between gap-2 flex-wrap text-xs">
+                    <div>
+                        <div class="font-bold text-white">${escapeHtml(isBn() ? b.billTypeBn : b.billTypeEn)} — ${escapeHtml(getName(b))}</div>
+                        <div class="text-slate-400">${b.id} • Meter: ${escapeHtml(b.meterNo || 'N/A')} • ${formatMoney(b.amount)}</div>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button type="button" onclick="openManualVerifyModal('bill', '${b.id}')" class="px-3 py-1.5 rounded-xl font-bold bg-cyan-500 text-slate-950 cursor-pointer">🔍 ${t('ডকুমেন্ট যাচাই', 'Verify Doc')}</button>
+                    </div>
+                </div>
+            `).join('') || `<div class="text-xs text-slate-400">${t('কোনো পেন্ডিং ইউটিলিটি বিল নেই।', 'No pending utility bills.')}</div>`;
+
+            return `
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                    <div class="glass-panel rounded-2xl p-4 space-y-3">
+                        <h3 class="font-bold text-emerald-300 text-sm sm:text-base">${t('MFS অ্যাপ সেবা (১২ ঘণ্টার আপডেট ও লক)', 'MFS App Requests (12h Update & Auto-Resume)')}</h3>
+                        ${state.mfsTechError ? `
+                        <div class="rounded-2xl p-3 bg-amber-500/15 border border-amber-500/40 text-amber-200 flex items-center justify-between gap-2 flex-wrap">
+                            <div class="text-xs">
+                                <strong>⚠️ ${escapeHtml(isBn() ? state.mfsTechError.descBn : state.mfsTechError.descEn)} (${state.mfsTechError.code})</strong>
+                                <div class="text-amber-300/80">${state.mfsTechError.expertAssigned ? t('এক্সপার্ট কাজ করছেন—১ দিন পর সমাধান হবে', 'Expert assigned—resolves in 1 day') : t('সমাধানের জন্য এক্সপার্ট নিয়োগ দিন (১ দিন লাগবে)', 'Assign IT expert to resolve (1 day)')}</div>
+                            </div>
+                            ${!state.mfsTechError.expertAssigned ? `<button type="button" onclick="assignTechExpert('mfs')" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-400 text-slate-950 cursor-pointer">${t('এক্সপার্ট নিয়োগ (৳৪৫,০০০)', 'Assign Expert (BDT 45,000)')}</button>` : ''}
+                        </div>` : ''}
+                        ${mfsBannerHtml}
+                        <div class="space-y-2">${mfsHtml}</div>
+                    </div>
+                    <div class="glass-panel rounded-2xl p-4 space-y-3">
+                        <h3 class="font-bold text-cyan-300 text-sm sm:text-base">${t('ইউটিলিটি বিল ও ট্যাক্স কালেকশন (ম্যানুয়াল ভেরিফিকেশন)', 'Utility Bills & Tax Collection (Manual Verification)')}</h3>
+                        <div class="space-y-2">${billHtml}</div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderLegalTab() {
+            const irrCards = state.irregularities.filter((i) => !i.resolved).map((irr) => `
+                <div class="glass-card rounded-2xl p-3.5 space-y-2 text-xs">
+                    <div class="flex items-center justify-between flex-wrap gap-1">
+                        <span class="font-bold text-rose-300 uppercase">${irr.kind.replace('_', ' ')} (${irr.id})</span>
+                        <span class="text-slate-400">${irr.accountId} • ${formatMoney(irr.amount)}</span>
+                    </div>
+                    <div class="text-white font-semibold">${escapeHtml(getName(irr))}</div>
+                    <div class="text-amber-200/90 text-[11px]">⚖️ ${escapeHtml(isBn() ? irr.penalCodeBn : irr.penalCodeEn)}</div>
+                    <div class="text-slate-300 text-[11px]">${escapeHtml(isBn() ? irr.evidenceBn : irr.evidenceEn)}</div>
+                    <div class="flex items-center gap-2 flex-wrap pt-1">
+                        <button type="button" onclick="openCaseDossierModal('${irr.id}')" class="px-3 py-1.5 rounded-xl font-bold bg-indigo-500 hover:bg-indigo-400 text-white cursor-pointer">📂 ${t('বিস্তারিত কেস-ফাইল ও পদক্ষেপ', 'Detailed Dossier & Actions')}</button>
+                        ${!irr.accountClosed ? `<button type="button" onclick="handleIrregularityStep('${irr.id}', 'close_account')" class="px-3 py-1.5 rounded-xl font-bold bg-amber-500 text-slate-950 cursor-pointer">${t('অ্যাকাউন্ট ক্লোজ', 'Close Account')}</button>` : ''}
+                        ${irr.accountClosed && !irr.caseFiled ? `<button type="button" onclick="handleIrregularityStep('${irr.id}', 'file_case')" class="px-3 py-1.5 rounded-xl font-bold bg-rose-500 text-white cursor-pointer">${t('ঐচ্ছিক মামলা (৭ দিন)', 'Optional Case (7d)')}</button>` : ''}
+                    </div>
+                </div>
+            `).join('') || `<div class="text-xs text-slate-400">${t('কোনো অমীমাংসিত অনিয়ম নেই।', 'No unresolved irregularities.')}</div>`;
+
+            const caseCards = state.courtCases.map((cs) => `
+                <div class="glass-card rounded-2xl p-3.5 flex items-center justify-between gap-2 text-xs">
+                    <div class="space-y-0.5">
+                        <div class="font-bold text-white">${escapeHtml(isBn() ? cs.titleBn : cs.titleEn)}</div>
+                        <div class="text-slate-400">${cs.id} • ${t('দাবিকৃত অর্থ', 'Claim')}: ${formatMoney(cs.claimAmount)}</div>
+                    </div>
+                    <span class="px-2.5 py-1 rounded-full font-bold whitespace-nowrap ${cs.status === 'ongoing' ? 'bg-amber-500/20 text-amber-300' : cs.status === 'won' ? 'bg-emerald-500/20 text-emerald-300' : 'bg-rose-500/20 text-rose-300'}">
+                        ${cs.status === 'ongoing' ? t(`চলমান (${cs.daysRemaining} দিন বাকি)`, `Ongoing (${cs.daysRemaining}d)`) : cs.status === 'won' ? t('মামলা জয়ী', 'Verdict Won') : t('মামলা পরাজিত', 'Verdict Lost')}
+                    </span>
+                </div>
+            `).join('') || `<div class="text-xs text-slate-400">${t('কোনো চলমান মামলা নেই।', 'No court cases.')}</div>`;
+
+            return `
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                    <div class="space-y-2.5">
+                        <h3 class="text-sm font-bold text-cyan-300">${t('হ্যাক ও অ্যাকাউন্ট নিরাপত্তা সহায়তা (ক্লোজ -> আইনি সহায়তা -> সচল)', 'Hacked & Security Recovery (Close -> Legal Aid -> Reactivate)')}</h3>
+                        ${(state.accountSecurityCases || []).length === 0 ? `<div class="text-xs text-slate-400">${t('কোনো হ্যাক বা নিরাপত্তা কেস নেই।', 'No active security recovery cases.')}</div>` : (state.accountSecurityCases || []).map((sec) => `
+                            <div class="glass-card rounded-2xl p-3.5 space-y-2">
+                                <div class="flex items-center justify-between gap-2 flex-wrap">
+                                    <span class="font-bold text-white text-sm">${escapeHtml(getName(sec))} (${sec.accountId})</span>
+                                    <span class="text-xs px-2 py-0.5 rounded-full bg-cyan-500/20 text-cyan-300">${sec.channel} • ${sec.step.toUpperCase()}</span>
+                                </div>
+                                <div class="text-xs text-slate-300">${escapeHtml(isBn() ? sec.issueBn : sec.issueEn)}</div>
+                                <div class="flex items-center gap-2 flex-wrap">
+                                    ${sec.step === 'reported' ? `<button type="button" onclick="handleAccountSecurityStep('${sec.id}', 'closed_frozen')" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-500 text-slate-950 cursor-pointer">${t('১. অ্যাকাউন্ট ক্লোজ/ফ্রিজ', '1. Freeze/Close Account')}</button>` : ''}
+                                    ${sec.step === 'closed_frozen' ? `<button type="button" onclick="handleAccountSecurityStep('${sec.id}', 'legal_aided')" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-rose-500 text-white cursor-pointer">${t('২. আইনি ও সাইবার সহায়তা', '2. Legal & Cyber Aid')}</button>` : ''}
+                                    ${sec.step === 'legal_aided' ? `<button type="button" onclick="handleAccountSecurityStep('${sec.id}', 'reactivated')" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-500 text-slate-950 cursor-pointer">${t('৩. সমাধান শেষে পুনরায় সচল করুন', '3. Reactivate Account')}</button>` : ''}
+                                </div>
+                            </div>
+                        `).join('')}
+                        <h3 class="text-sm font-bold text-rose-300 pt-2">${t('ডিজঅনার, মানি লন্ডারিং ও অপরাধ কেস-ফাইল', 'Dishonor, AML & Crime Case Files')}</h3>
+                        ${irrCards}
+                    </div>
+                    <div class="space-y-2.5">
+                        <h3 class="text-sm font-bold text-amber-300">${t('আদালত ও থানা মামলার অবস্থা', 'Court & Police Case Docket')}</h3>
+                        ${caseCards}
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderPortalTab() {
+            const staffHtml = state.staff.filter((s) => !s.removed).map((s) => `
+                <div class="glass-card rounded-xl p-3 flex items-center justify-between gap-2 text-xs">
+                    <div>
+                        <div class="font-bold text-white">${escapeHtml(isBn() ? (s.nameBn || s.name) : (s.nameEn || s.name))} — <span class="text-cyan-300">${isBn() ? s.roleBn : s.roleEn}</span></div>
+                        <div class="text-slate-400">${t('বেতন', 'Salary')}: ${formatMoney(s.salary)} • ${s.accused ? `<span class="text-rose-400 font-bold">${t('⚠️ ঘুষ/অবৈধ কাজের অভিযোগ প্রাপ্ত', '⚠️ Bribery/Misconduct Accused')}</span>` : `<span class="text-emerald-400">${t('সৎ কর্মকর্তা', 'Verified Honest')}</span>`}</div>
+                    </div>
+                    ${s.accused ? `<button type="button" onclick="prosecuteStaff('${s.id}')" class="px-3 py-1.5 rounded-xl font-bold bg-rose-500 text-white cursor-pointer">${t('মামলা ও অপসারণ', 'Prosecute & Remove')}</button>` : ''}
+                </div>
+            `).join('');
+
+            const fxHtml = state.remittances.filter((r) => r.status === 'pending').map((r) => `
+                <div class="glass-card rounded-xl p-3 flex items-center justify-between gap-2 text-xs">
+                    <div>
+                        <div class="font-bold text-white">${escapeHtml(getName(r))} (${r.country})</div>
+                        <div class="text-slate-400">${r.id} • ${formatMoney(r.amountBdt)}</div>
+                    </div>
+                    <button type="button" onclick="settleRemittance('${r.id}')" class="px-3 py-1.5 rounded-xl font-bold bg-emerald-500 text-slate-950 cursor-pointer">${t('রেমিট্যান্স ছাড় করুন', 'Settle FX')}</button>
+                </div>
+            `).join('') || `<div class="text-xs text-slate-400">${t('কোনো পেন্ডিং রেমিট্যান্স নেই।', 'No pending FX remittances.')}</div>`;
+
+            return `
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                    <div class="glass-panel rounded-2xl p-4 space-y-3">
+                        <h3 class="font-bold text-cyan-300 text-base">${t('ব্যাংক অনলাইন পোর্টাল ও আপগ্রেড', 'Online Portal & Upgrade')}</h3>
+                        ${state.portalTechError ? `
+                        <div class="rounded-2xl p-3 bg-rose-500/15 border border-rose-500/40 text-rose-200 flex items-center justify-between gap-2 flex-wrap">
+                            <div class="text-xs">
+                                <strong>⚠️ ${escapeHtml(isBn() ? state.portalTechError.descBn : state.portalTechError.descEn)} (${state.portalTechError.code})</strong>
+                                <div class="text-rose-200/80">${state.portalTechError.expertAssigned ? t('এক্সপার্ট নিয়োগপ্রাপ্ত—১ দিন পর সমাধান হবে', 'Expert assigned—resolves in 1 day') : t('সমাধানের জন্য এক্সপার্ট নিয়োগ দিন (১ দিন সময় লাগবে)', 'Assign IT expert to resolve (takes 1 day)')}</div>
+                            </div>
+                            ${!state.portalTechError.expertAssigned ? `<button type="button" onclick="assignTechExpert('portal')" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-400 text-slate-950 cursor-pointer">${t('এক্সপার্ট নিয়োগ (৳৪৫,০০০)', 'Assign Expert (BDT 45,000)')}</button>` : ''}
+                        </div>` : ''}
+                        <p class="text-xs text-slate-300">${t('বর্তমান ভার্সন', 'Current Version')}: <strong>v${state.portalVersion.toFixed(1)}</strong> • ${t('আপগ্রেডে ১২ ঘণ্টা অনলাইন অফ, ব্রাঞ্চ সচল', 'Upgrade pauses online 12h; branch stays open')}</p>
+                        <button type="button" onclick="runPortalUpgrade()" class="px-4 py-2 rounded-xl text-xs font-bold bg-cyan-500 hover:bg-cyan-400 text-slate-950 cursor-pointer">
+                            ${t('পোর্টাল আপগ্রেড করুন (৳২,৫০,০০০)', 'Upgrade Portal (BDT 250,000)')}
+                        </button>
+                        <div class="pt-2 space-y-2">
+                            <h4 class="text-xs font-bold text-emerald-300">${t('বৈদেশিক রেমিট্যান্স', 'Foreign Remittance')}</h4>
+                            ${fxHtml}
+                        </div>
+                    </div>
+                    <div class="glass-panel rounded-2xl p-4 space-y-3">
+                        <div class="flex items-center justify-between">
+                            <h3 class="font-bold text-amber-300 text-base">${t('ব্যাংক কর্মকর্তা ও নিয়োগ', 'Bank Officers & Hiring')}</h3>
+                            <button type="button" onclick="hireReplacementStaff()" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-500 text-slate-950 cursor-pointer">+ ${t('নতুন নিয়োগ (৳১,২০,০০০)', 'Hire Officer')}</button>
+                        </div>
+                        <div class="space-y-2">${staffHtml}</div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderMessagesTab() {
+            const msgCards = state.messages.map((m) => `
+                <div class="glass-card rounded-xl p-3.5 space-y-2">
+                    <div class="flex items-center justify-between text-xs text-slate-400">
+                        <span class="font-bold text-cyan-300">${escapeHtml(isBn() ? (m.senderBn || m.sender) : (m.senderEn || m.sender))}</span>
+                        <span>${t('দিন', 'Day')} ${m.day}</span>
+                    </div>
+                    <p class="text-xs sm:text-sm text-slate-200">${escapeHtml(isBn() ? m.textBn : m.textEn)}</p>
+                    ${Array.isArray(m.replyOptions) && !m.replied ? `
+                        <div class="pt-1 space-y-1.5">
+                            <div class="text-[11px] text-amber-300 font-semibold">${t('ব্যাংকের সার্ভিস অনুযায়ী সঠিক রিপ্লাই নির্বাচন করুন:', 'Select accurate bank service reply:')}</div>
+                            <div class="flex flex-col gap-1.5">
+                                ${m.replyOptions.map((opt) => `
+                                    <button type="button" onclick="replyToCustomerMessage('${m.id}', '${opt.id}')" class="text-left px-3 py-2 rounded-xl text-xs bg-slate-900/90 hover:bg-cyan-950/60 text-slate-200 border border-slate-700 hover:border-cyan-500/40 transition cursor-pointer">
+                                        ↪ ${escapeHtml(isBn() ? opt.bn : opt.en)}
+                                    </button>
+                                `).join('')}
+                            </div>
+                        </div>
+                    ` : ''}
+                    ${m.replied && m.chosenReplyBn ? `
+                        <div class="text-xs text-emerald-300 bg-emerald-500/10 border border-emerald-500/25 rounded-lg px-2.5 py-1.5">
+                            ✓ ${t('প্রেরিত উত্তর', 'Sent Reply')}: ${escapeHtml(isBn() ? m.chosenReplyBn : m.chosenReplyEn)}
+                        </div>
+                    ` : ''}
+                </div>
+            `).join('');
+
+            const ledgerRows = state.ledger.slice(0, 20).map((l) => `
+                <div class="flex items-center justify-between text-xs py-2 border-b border-slate-800/80">
+                    <div>
+                        <span class="text-slate-400">[${t('দিন', 'D')}${l.day}]</span> <span class="text-white font-medium">${escapeHtml(isBn() ? (l.noteBn || l.title) : (l.noteEn || l.title))}</span>
+                    </div>
+                    <span class="font-bold ${l.dir === 'in' ? 'text-emerald-400' : 'text-rose-400'}">${l.dir === 'in' ? '+' : '-'}${formatMoney(l.amount)}</span>
+                </div>
+            `).join('');
+
+            return `
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                    <div class="glass-panel rounded-2xl p-4 space-y-3">
+                        <h3 class="font-bold text-cyan-300 text-base">${t('ফোন কল সেন্টার ও ইমেইল কাস্টমার সার্ভিস', 'Phone Call Center & Email Support')}</h3>
+                        <div class="space-y-2.5 max-h-[540px] overflow-y-auto pr-1">${msgCards}</div>
+                    </div>
+                    <div class="glass-panel rounded-2xl p-4 space-y-2">
+                        <h3 class="font-bold text-emerald-300 text-base">${t('ব্যাংক আর্থিক লেজার (আয় ও ব্যয়)', 'Bank Financial Ledger')}</h3>
+                        <div class="max-h-[540px] overflow-y-auto pr-1">${ledgerRows}</div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderAll() {
+            renderHeaderAndKpis();
+            renderWorkspace();
+        }
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', renderAll);
+        } else {
+            renderAll();
+        }
+    </script>
+<script>
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  window.addEventListener('load', function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); });
+}
+</script>
+</body>
+</html>
